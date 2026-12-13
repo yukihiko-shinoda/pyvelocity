@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import math
 from collections import Counter
 from typing import TYPE_CHECKING
 from typing import Any
@@ -37,14 +38,17 @@ class Flake8Parameter(Parameter):
 
     @property
     def value(self) -> int:
-        return self.calculate_bugbear_b950_detection()
+        return self.calculate_bugbear_b950_max_allowed()
 
-    def calculate_bugbear_b950_detection(self) -> int:
-        return round(self.parameter.value * 1.1)
+    def calculate_bugbear_b950_max_allowed(self) -> int:
+        # B950 reports a line when `length > max_line_length * 1.1`, so the longest allowed line is the floor of
+        # that product, not its rounded value. Computing the same float product as flake8-bugbear keeps the
+        # result identical to its check, floating-point error included.
+        return math.floor(self.parameter.value * 1.1)
 
     @property
     def message(self) -> str:
-        return super().message + f" (B950 in flake8-bugbear detects: {self.value!s})"
+        return super().message + f" (B950 in flake8-bugbear allows up to: {self.value!s})"
 
 
 class ParameterFactory:

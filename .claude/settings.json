@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "uv run invoke lint"
+            "command": "uv run invoke lint < /dev/null"
           }
         ]
       }
@@ -14,16 +14,15 @@
   },
   "permissions": {
     "allow": [
-      "Bash(uv run invoke lint:*)",
-      "Bash(uv run pytest:*)",
-      "Bash(uv run invoke test:*)",
+      "Bash(uv run invoke clean*)",
+      "Bash(uv run invoke dist*)",
+      "Bash(uv run invoke lint*)",
+      "Bash(uv run invoke path*)",
+      "Bash(uv run invoke style*)",
+      "Bash(uv run invoke test*)",
+      "Bash(uv run pytest*)",
       "Edit(tests/**)",
       "Edit(pyvelocity/**)"
-    ],
-    "deny": [
-      "Bash(git commit:*)",
-      "Bash(git push:*)",
-      "Bash(rm:*)"
     ]
   }
 }
