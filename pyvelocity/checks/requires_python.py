@@ -37,7 +37,7 @@ class RequiresPython(Check):
         if not self.supports_latest_python(requires_python_value):
             message = (
                 f"requires-python should support Python {LATEST_PYTHON_VERSION}, "
-                f'but found "{requires_python_value}" in [project] section of pyproject.toml'
+                f"but found {requires_python_value!r} in [project] section of pyproject.toml"
             )
             return Result(self.ID, is_ok=False, message=message)
 

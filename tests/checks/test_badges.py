@@ -10,26 +10,61 @@ from pyvelocity.checks.badges import Badges
 from pyvelocity.configurations.aggregation import Configurations
 from pyvelocity.configurations.files.aggregation import ConfigurationFiles
 
-# fmt: off  # Reason: For readability. pylint: disable=line-too-long
-_README_PYVELOCITY = """
-            # Project
-            [![Test](https://github.com/user/repo/workflows/Test/badge.svg)](https://github.com/user/repo/actions?query=workflow%3ATest)
-            [![CodeQL](https://github.com/user/repo/workflows/CodeQL/badge.svg)](https://github.com/user/repo/actions?query=workflow%3ACodeQL)
-            [![Code Coverage](https://qlty.sh/gh/user/projects/project123/coverage.svg)](https://qlty.sh/gh/user/projects/project123)
-            [![Maintainability](https://qlty.sh/gh/user/projects/project123/maintainability.svg)](https://qlty.sh/gh/user/projects/project123)
-            [![Dependabot](https://flat.badgen.net/github/dependabot/user/repo?icon=dependabot)](https://github.com/user/repo/security/dependabot)
-            [![Python versions](https://img.shields.io/pypi/pyversions/package.svg)](https://pypi.org/project/package/)
-            [![X URL](https://img.shields.io/twitter/url?style=social&url=https%3A%2F%2Fgithub.com%2Fuser%2Frepo)](https://x.com/intent/post?text=Check%20out%20this%20project&url=https%3A%2F%2Fpypi.org%2Fproject%2Fpackage%2F&hashtags=python)
-            """
-_README_GOD_SLAYER = """
-            [![Test](https://github.com/yukihiko-shinoda/god-slayer/workflows/Test/badge.svg)](https://github.com/yukihiko-shinoda/god-slayer/actions?query=workflow%3ATest)
-            [![CodeQL](https://github.com/yukihiko-shinoda/god-slayer/workflows/CodeQL/badge.svg)](https://github.com/yukihiko-shinoda/god-slayer/actions?query=workflow%3ACodeQL)
-            [![Code Coverage](https://qlty.sh/gh/yukihiko-shinoda/projects/god-slayer/coverage.svg)](https://qlty.sh/gh/yukihiko-shinoda/projects/god-slayer)
-            [![Maintainability](https://qlty.sh/gh/yukihiko-shinoda/projects/god-slayer/maintainability.svg)](https://qlty.sh/gh/yukihiko-shinoda/projects/god-slayer)
-            [![Dependabot](https://flat.badgen.net/github/dependabot/yukihiko-shinoda/god-slayer?icon=dependabot)](https://github.com/yukihiko-shinoda/god-slayer/security/dependabot)
-            [![Python versions](https://img.shields.io/pypi/pyversions/godslayer.svg)](https://pypi.org/project/godslayer)
-            [![X URL](https://img.shields.io/twitter/url?style=social&url=https%3A%2F%2Fgithub.com%2Fyukihiko-shinoda%2Fgod-slayer)](https://x.com/intent/post?text=God%20Slayer&url=https%3A%2F%2Fpypi.org%2Fproject%2Fgodslayer%2F&hashtags=python)
-            """
+# Each badge is split into its alt text, image URL, and link URL to fit the line length.
+# fmt: off  # Reason: For readability.
+_README_PYVELOCITY = (
+    "\n"
+    "            # Project\n"
+    "            [![Test]"
+    "(https://github.com/user/repo/workflows/Test/badge.svg)]"
+    "(https://github.com/user/repo/actions?query=workflow%3ATest)\n"
+    "            [![CodeQL]"
+    "(https://github.com/user/repo/workflows/CodeQL/badge.svg)]"
+    "(https://github.com/user/repo/actions?query=workflow%3ACodeQL)\n"
+    "            [![Code Coverage]"
+    "(https://qlty.sh/gh/user/projects/project123/coverage.svg)]"
+    "(https://qlty.sh/gh/user/projects/project123)\n"
+    "            [![Maintainability]"
+    "(https://qlty.sh/gh/user/projects/project123/maintainability.svg)]"
+    "(https://qlty.sh/gh/user/projects/project123)\n"
+    "            [![Dependabot]"
+    "(https://flat.badgen.net/github/dependabot/user/repo?icon=dependabot)]"
+    "(https://github.com/user/repo/security/dependabot)\n"
+    "            [![Python versions]"
+    "(https://img.shields.io/pypi/pyversions/package.svg)]"
+    "(https://pypi.org/project/package/)\n"
+    "            [![X URL]"
+    "(https://img.shields.io/twitter/url?style=social&url=https%3A%2F%2Fgithub.com%2Fuser%2Frepo)]"
+    "(https://x.com/intent/post?text=Check%20out%20this%20project"
+    "&url=https%3A%2F%2Fpypi.org%2Fproject%2Fpackage%2F&hashtags=python)\n"
+    "            "
+)
+_README_GOD_SLAYER = (
+    "\n"
+    "            [![Test]"
+    "(https://github.com/yukihiko-shinoda/god-slayer/workflows/Test/badge.svg)]"
+    "(https://github.com/yukihiko-shinoda/god-slayer/actions?query=workflow%3ATest)\n"
+    "            [![CodeQL]"
+    "(https://github.com/yukihiko-shinoda/god-slayer/workflows/CodeQL/badge.svg)]"
+    "(https://github.com/yukihiko-shinoda/god-slayer/actions?query=workflow%3ACodeQL)\n"
+    "            [![Code Coverage]"
+    "(https://qlty.sh/gh/yukihiko-shinoda/projects/god-slayer/coverage.svg)]"
+    "(https://qlty.sh/gh/yukihiko-shinoda/projects/god-slayer)\n"
+    "            [![Maintainability]"
+    "(https://qlty.sh/gh/yukihiko-shinoda/projects/god-slayer/maintainability.svg)]"
+    "(https://qlty.sh/gh/yukihiko-shinoda/projects/god-slayer)\n"
+    "            [![Dependabot]"
+    "(https://flat.badgen.net/github/dependabot/yukihiko-shinoda/god-slayer?icon=dependabot)]"
+    "(https://github.com/yukihiko-shinoda/god-slayer/security/dependabot)\n"
+    "            [![Python versions]"
+    "(https://img.shields.io/pypi/pyversions/godslayer.svg)]"
+    "(https://pypi.org/project/godslayer)\n"
+    "            [![X URL]"
+    "(https://img.shields.io/twitter/url?style=social&url=https%3A%2F%2Fgithub.com%2Fyukihiko-shinoda%2Fgod-slayer)]"
+    "(https://x.com/intent/post?text=God%20Slayer"
+    "&url=https%3A%2F%2Fpypi.org%2Fproject%2Fgodslayer%2F&hashtags=python)\n"
+    "            "
+)
 # fmt: on
 
 

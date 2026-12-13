@@ -62,7 +62,7 @@ class Classifiers(Check):
                 self.ID,
                 is_ok=False,
                 message=(
-                    f"Could not parse requires-python '{requires_python_value}' in [project] section of pyproject.toml"
+                    f"Could not parse requires-python {requires_python_value!r} in [project] section of pyproject.toml"
                 ),
             )
 
@@ -85,7 +85,7 @@ class Classifiers(Check):
         error_parts = self._build_error_message_parts(missing_versions, extra_versions)
         message = (
             "Python version classifiers don't match requires-python "
-            f"'{requires_python_value}': {'; '.join(error_parts)}"
+            f"{requires_python_value!r}: {'; '.join(error_parts)}"
         )
         return Result(self.ID, is_ok=False, message=message)
 

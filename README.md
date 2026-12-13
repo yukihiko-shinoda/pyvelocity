@@ -30,6 +30,13 @@ Ensures consistent line length settings across all Python development tools:
 - **flake8**: `max-line-length`
 - **Ruff**: `line-length`
 - **Pylint**: `format.max-line-length`
+  - Skipped when `line-too-long` is disabled in `[tool.pylint]` (e.g. when flake8-bugbear's B950 checks line length instead)
+
+This check expects flake8-bugbear's B950 to check line length, so it also reports any of the following settings:
+
+- B950 is not enabled by `select` or `extend_select` in `[tool.flake8]` (e.g. `extend_select = ["B9"]`)
+- `line-too-long` is not disabled in `[tool.pylint]`, which duplicates B950
+- `format.max-line-length` is set although `line-too-long` is disabled, which leaves it unused
 
 #### `using-py-project-toml`
 

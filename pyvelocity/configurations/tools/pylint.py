@@ -39,3 +39,8 @@ class Format(Tool):
 class Pylint:
     def __init__(self, configuration_files: ConfigurationFiles) -> None:
         self.format = Format(configuration_files)
+        py_project_toml = configuration_files.py_project_toml
+        # Pylint ignores max-line-length when line-too-long is disabled, e.g. when B950 checks line length instead.
+        self.checks_line_length = not (
+            py_project_toml and py_project_toml.pylint and py_project_toml.pylint.disables_line_too_long()
+        )

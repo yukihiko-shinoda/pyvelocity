@@ -9,5 +9,7 @@ extend_select = ["B9"]
 [tool.ruff]
 line-length = 119
 
-[tool.pylint.format]
-max-line-length = 119
+[tool.pylint]
+disable = [
+    "line-too-long",
+]

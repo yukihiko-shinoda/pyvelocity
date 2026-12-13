@@ -29,7 +29,7 @@ class TestReadme:
             ),
             (
                 ["pyproject_readme_wrong.toml", "setup_success.cfg"],
-                'readme should be "README.md", but found "README.rst" in [project] section of pyproject.toml',
+                "readme should be \"README.md\", but found 'README.rst' in [project] section of pyproject.toml",
                 False,
             ),
             (

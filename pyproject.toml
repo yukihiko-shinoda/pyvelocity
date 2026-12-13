@@ -113,6 +113,12 @@ wrap-summaries = 119
 #   https://black.readthedocs.io/en/stable/guides/using_black_with_other_tools.html#bugbear
 # The longest line B950 allows is floor(max_line_length * 1.1) = floor(119.9) = 119, matching the other tools.
 max_line_length = 109
+# B9 (opinionated warnings) including B950 is disabled by default in flake8-bugbear:
+# - PyCQA/flake8-bugbear: A plugin for Flake8 finding likely bugs and design problems in your program. Contains warnings that don't belong in pyflakes and pycodestyle.
+#   https://github.com/PyCQA/flake8-bugbear?tab=readme-ov-file#opinionated-warnings
+extend_select = [
+  "B9",
+]
 extend_ignore = [
   # For compatibility with Black:
   # - Using Black with other tools - Black 25.1.0 documentation
@@ -142,9 +148,6 @@ disable = [
 
 [tool.pylint.basic]
 docstring-min-length = "7"
-
-[tool.pylint.format]
-max-line-length = 119
 
 [tool.pylint.options]
 # Since this rule against single responsibility principle.

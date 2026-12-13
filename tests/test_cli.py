@@ -71,6 +71,9 @@ def test_echo_success_in_subprocess(temp_setup_py: Path) -> None:
                 "\tpyproject.toml tool.docformatter wrap-summaries = 118\n"
                 "\tFlake8 tool default max-line-length = 79 (B950 in flake8-bugbear allows up to: 86)\n"
                 "\tpyproject.toml tool.ruff line-length = 118\n"
+                'B950 in flake8-bugbear is not enabled. Enable it by adding "B9" to extend_select in [tool.flake8]\n'
+                "Pylint line-too-long is enabled although B950 in flake8-bugbear checks line length. "
+                'Disable it by adding "line-too-long" to disable in [tool.pylint]\n'
                 "Python version classifiers don't match requires-python '>=3.5': missing classifiers: "
                 "Programming Language :: Python :: 3.10, "
                 "Programming Language :: Python :: 3.11, "

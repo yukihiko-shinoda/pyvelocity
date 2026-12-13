@@ -31,7 +31,7 @@ class TestRequiresPython:
                 ["pyproject_python_old_requires.toml", "setup_success.cfg"],
                 (
                     "requires-python should support Python 3.14, "
-                    'but found ">=3.15" in [project] section of pyproject.toml'
+                    "but found '>=3.15' in [project] section of pyproject.toml"
                 ),
                 False,
             ),

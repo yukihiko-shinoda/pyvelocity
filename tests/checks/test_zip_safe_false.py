@@ -26,7 +26,7 @@ class TestZipSafeFalse:
             (
                 ["pyproject_setuptools_zip_safe_true.toml", "setup_success.cfg"],
                 (
-                    'zip-safe should be "false", but found "true" '
+                    "zip-safe should be \"false\", but found 'true' "
                     "in [tool.setuptools] section of pyproject.toml. "
                     "New users of setuptools should not attempt to create egg files "
                     "using the deprecated build_egg command."

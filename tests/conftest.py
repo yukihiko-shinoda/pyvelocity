@@ -50,7 +50,8 @@ def ch_tmp_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 
 @pytest.fixture
-def configured_tmp_path(ch_tmp_path: Path, resource_path_root: Path, files: list[str]) -> Path:  # pylint: disable=redefined-outer-name
+# Reason: Using fixture. pylint: disable-next=redefined-outer-name
+def configured_tmp_path(ch_tmp_path: Path, resource_path_root: Path, files: list[str]) -> Path:
     """Prepares configuration files in temporary directory."""
     shutil.copy(resource_path_root / files[0], ch_tmp_path / "pyproject.toml")
     if len(files) > 1:
