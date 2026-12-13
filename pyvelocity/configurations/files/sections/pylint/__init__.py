@@ -24,12 +24,42 @@ class Format(Section):
     max_line_length: ConfigurationFileParameter[int | None]
 
 
+class DisabledMessages:
+    """Messages that the `disable` option of Pylint disables.
+
+    Pylint merges the options of every table under `[tool.pylint]` and also reads options placed directly in
+    `[tool.pylint]`, so `disable` is collected from all of them. A list value and a comma-separated string are both
+    accepted, as Pylint accepts both.
+    """
+
+    KEY: ClassVar[str] = "disable"
+
+    def __init__(self, config: dict[str, Any]) -> None:
+        self.config = config
+
+    def collect(self) -> frozenset[str]:
+        values = [self.config.get(self.KEY)]
+        values += [table.get(self.KEY) for table in self.config.values() if isinstance(table, dict)]
+        return frozenset(name for value in values for name in self.split(value))
+
+    @staticmethod
+    def split(value: object) -> list[str]:
+        """Split a `disable` value into lowercase message names, symbols, IDs, or categories."""
+        if value is None:
+            return []
+        items = value if isinstance(value, list) else str(value).split(",")
+        names = (str(item).strip().lower() for item in items)
+        return [name for name in names if name]
+
+
 # Reason: Aggregation class. pylint: disable=too-many-instance-attributes
 @dataclass
 class Pylint:
     """Node of pylint."""
 
     NAME: ClassVar[str] = "pylint"
+    # Ways to disable `line-too-long`: its symbol, its ID, its category (convention), and all messages.
+    NAMES_DISABLING_LINE_TOO_LONG: ClassVar[frozenset[str]] = frozenset({"line-too-long", "c0301", "c", "all"})
     main: None
     basic: None
     classes: None
@@ -51,6 +81,10 @@ class Pylint:
     deprecated_builtins: None
     parameter_documentation: None
     typing: None
+    disabled_messages: frozenset[str]
+
+    def disables_line_too_long(self) -> bool:
+        return not self.disabled_messages.isdisjoint(self.NAMES_DISABLING_LINE_TOO_LONG)
 
 
 class PyProjectTomlPylintFactory:
@@ -88,4 +122,5 @@ class PyProjectTomlPylintFactory:
             None,
             None,
             None,
+            DisabledMessages(config).collect(),
         )

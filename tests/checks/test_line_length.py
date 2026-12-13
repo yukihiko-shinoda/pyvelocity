@@ -19,13 +19,37 @@ class TestLineLength:
     @pytest.mark.parametrize(
         ("files", "expect_message", "expect_is_ok"),
         [
+            # Pylint's default max-line-length 100 is ignored since line-too-long is disabled.
             (["pyproject_line_length_flake8_109.toml"], "", True),
+            # flake8 selects codes by prefix, case-insensitively, from a comma-separated string as well.
+            (["pyproject_line_length_flake8_b950_selected_by_string.toml"], "", True),
+            (
+                ["pyproject_line_length_flake8_b950_not_selected.toml"],
+                'B950 in flake8-bugbear is not enabled. Enable it by adding "B9" to extend_select in [tool.flake8]',
+                False,
+            ),
             (
                 ["pyproject_line_length_flake8_108.toml"],
                 (
                     "Line length are not consistent.\n"
                     "\tMost common = 119\n"
                     "\tpyproject.toml tool.flake8 max-line-length = 108 (B950 in flake8-bugbear allows up to: 118)"
+                ),
+                False,
+            ),
+            (
+                ["pyproject_line_length_pylint_line_too_long_enabled.toml"],
+                (
+                    "Pylint line-too-long is enabled although B950 in flake8-bugbear checks line length. "
+                    'Disable it by adding "line-too-long" to disable in [tool.pylint]'
+                ),
+                False,
+            ),
+            (
+                ["pyproject_line_length_pylint_max_line_length_unused.toml"],
+                (
+                    "pyproject.toml tool.pylint.format max-line-length = 119 is unused "
+                    "since Pylint line-too-long is disabled. Remove it"
                 ),
                 False,
             ),
