@@ -40,7 +40,7 @@ class ZipSafeFalse(Check):
         # Convert to string and lowercase for comparison to handle both "false", "False", bool values, etc.
         if str(zip_safe_value).lower() != "false":
             message = (
-                f'zip-safe should be "false", but found "{zip_safe_value}" '
+                f'zip-safe should be "false", but found {zip_safe_value!r} '
                 "in [tool.setuptools] section of pyproject.toml. "
                 "New users of setuptools should not attempt to create egg files "
                 "using the deprecated build_egg command."

@@ -32,7 +32,7 @@ class Readme(Check):
 
         if readme_value != "README.md":
             message = (
-                f'readme should be "README.md", but found "{readme_value}" in [project] section of pyproject.toml'
+                f'readme should be "README.md", but found {readme_value!r} in [project] section of pyproject.toml'
             )
             return Result(self.ID, is_ok=False, message=message)
 
