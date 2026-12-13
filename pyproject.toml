@@ -111,7 +111,8 @@ wrap-summaries = 119
 # This setting follows the Black documentation in case when we use flake8-bugbear:
 # - Using Black with other tools - Black 25.1.0 documentation
 #   https://black.readthedocs.io/en/stable/guides/using_black_with_other_tools.html#bugbear
-max_line_length = 108
+# The longest line B950 allows is floor(max_line_length * 1.1) = floor(119.9) = 119, matching the other tools.
+max_line_length = 109
 extend_ignore = [
   # For compatibility with Black:
   # - Using Black with other tools - Black 25.1.0 documentation

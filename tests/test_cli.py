@@ -69,7 +69,7 @@ def test_echo_success_in_subprocess(temp_setup_py: Path) -> None:
                 "Line length are not consistent.\n"
                 "\tMost common = 119\n"
                 "\tpyproject.toml tool.docformatter wrap-summaries = 118\n"
-                "\tFlake8 tool default max-line-length = 79 (B950 in flake8-bugbear detects: 87)\n"
+                "\tFlake8 tool default max-line-length = 79 (B950 in flake8-bugbear allows up to: 86)\n"
                 "\tpyproject.toml tool.ruff line-length = 118\n"
                 "Python version classifiers don't match requires-python '>=3.5': missing classifiers: "
                 "Programming Language :: Python :: 3.10, "
