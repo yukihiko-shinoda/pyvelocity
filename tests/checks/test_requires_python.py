@@ -30,8 +30,8 @@ class TestRequiresPython:
             (
                 ["pyproject_python_old_requires.toml", "setup_success.cfg"],
                 (
-                    "requires-python should support Python 3.14, "
-                    "but found '>=3.15' in [project] section of pyproject.toml"
+                    "requires-python should support Python 3.15, "
+                    "but found '>=3.16' in [project] section of pyproject.toml"
                 ),
                 False,
             ),
@@ -72,17 +72,17 @@ class TestRequiresPythonVersionLogic:
     @pytest.mark.parametrize(
         ("requires_python_spec", "expected_supports_latest"),
         [
-            # Should support 3.14
+            # Should support 3.15
             (">=3.8", True),
-            (">=3.14", True),
+            (">=3.15", True),
             (">=3.8,<4.0", True),
-            ("~=3.14", True),
-            ("3.14", True),
-            # Should not support 3.14
-            (">=3.15", False),
-            (">=3.8,<3.14", False),
-            ("~=3.13", False),
-            ("3.13", False),
+            ("~=3.15", True),
+            ("3.15", True),
+            # Should not support 3.15
+            (">=3.16", False),
+            (">=3.8,<3.15", False),
+            ("~=3.14", False),
+            ("3.14", False),
             ("invalid", False),
         ],
     )

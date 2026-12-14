@@ -9,6 +9,8 @@ from typing import TYPE_CHECKING
 
 from pyvelocity.checks import Check
 from pyvelocity.checks import Result
+from pyvelocity.configurations.files.sections.project import RequiresPythonAnalyzer
+from pyvelocity.constants import LATEST_PYTHON_VERSION
 
 if TYPE_CHECKING:
     from pyvelocity.configurations.files.sections.project import Project
@@ -67,7 +69,24 @@ class Classifiers(Check):
             )
 
         classifier_versions = self.get_classifier_python_versions(classifiers_value)
+        supported_versions |= self.select_versions_newer_than_latest(classifier_versions, requires_python_value)
         return self._validate_version_consistency(supported_versions, classifier_versions, requires_python_value)
+
+    @staticmethod
+    def select_versions_newer_than_latest(classifier_versions: set[str], requires_python: str) -> set[str]:
+        """Select classifier versions newer than LATEST_PYTHON_VERSION that satisfy requires-python.
+
+        A new Python version is released every October, so a project can add its classifier before pyvelocity updates
+        LATEST_PYTHON_VERSION. Accepting such versions keeps the check from reporting them as extra classifiers.
+        """
+        latest = tuple(map(int, LATEST_PYTHON_VERSION.split(".")))
+        analyzer = RequiresPythonAnalyzer(requires_python)
+        return {
+            version
+            for version in classifier_versions
+            if tuple(map(int, version.split("."))) > latest
+            and analyzer.version_satisfies_requirement(version, requires_python)
+        }
 
     def _validate_version_consistency(
         self,
