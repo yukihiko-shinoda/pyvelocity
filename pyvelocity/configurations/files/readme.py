@@ -34,8 +34,13 @@ class ReadMe(ConfigurationFile):
         return bool(re.compile(RegexPatternsGitHub.workflow_badge("Test")).search(self.content))
 
     def has_codeql_badge(self) -> bool:
-        """Check if README contains CodeQL badge with strict markdown format."""
-        return bool(re.compile(RegexPatternsGitHub.workflow_badge("CodeQL")).search(self.content))
+        """Check if README contains CodeQL badge with strict markdown format.
+
+        Both the badge of the advanced setup (a `CodeQL` workflow in the repository) and the badge of the code scanning
+        default setup are accepted.
+        """
+        patterns = [RegexPatternsGitHub.workflow_badge("CodeQL"), RegexPatternsGitHub.codeql_default_setup_badge()]
+        return any(re.search(pattern, self.content) for pattern in patterns)
 
     def has_coverage_badge(self) -> bool:
         """Check if README contains Code Coverage badge with strict markdown format."""

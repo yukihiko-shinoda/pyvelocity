@@ -37,6 +37,16 @@ class RegexPatternsGitHub:
         return rf"{cls.REPOSITORY_URL}/actions\?query=workflow%3A{workflow_name}"
 
     @classmethod
+    def codeql_default_setup_badge(cls) -> str:
+        """Return the pattern of the CodeQL badge for the code scanning default setup.
+
+        The default setup has no workflow file in the repository, and GitHub serves its workflow at the fixed path
+        `github-code-scanning/codeql`, so the badge isn't parameterized by a workflow name unlike `workflow_badge()`.
+        """
+        url_workflow = rf"{cls.REPOSITORY_URL}/actions/workflows/github-code-scanning/codeql"
+        return RegexPatternsMarkDown.badge_pattern("CodeQL", rf"{url_workflow}/badge\.svg", url_workflow)
+
+    @classmethod
     def dependabot_badge(cls) -> str:
         return RegexPatternsMarkDown.badge_pattern(
             "Dependabot",
