@@ -65,6 +65,13 @@ _README_GOD_SLAYER = (
     "&url=https%3A%2F%2Fpypi.org%2Fproject%2Fgodslayer%2F&hashtags=python)\n"
     "            "
 )
+# The CodeQL badge for the code scanning default setup, which has no CodeQL workflow in the repository.
+_README_CODEQL_DEFAULT_SETUP = _README_PYVELOCITY.replace(
+    "(https://github.com/user/repo/workflows/CodeQL/badge.svg)]"
+    "(https://github.com/user/repo/actions?query=workflow%3ACodeQL)",
+    "(https://github.com/user/repo/actions/workflows/github-code-scanning/codeql/badge.svg)]"
+    "(https://github.com/user/repo/actions/workflows/github-code-scanning/codeql)",
+)
 # fmt: on
 
 
@@ -84,7 +91,7 @@ class TestBadges:
 
     @staticmethod
     @pytest.mark.usefixtures("ch_tmp_path")
-    @pytest.mark.parametrize("readme_content", [_README_PYVELOCITY, _README_GOD_SLAYER])
+    @pytest.mark.parametrize("readme_content", [_README_PYVELOCITY, _README_GOD_SLAYER, _README_CODEQL_DEFAULT_SETUP])
     def test_all_badges_present(readme_content: str) -> None:
         """Tests case when all badges are present in README.md."""
         Path("README.md").write_text(readme_content, encoding="utf-8")

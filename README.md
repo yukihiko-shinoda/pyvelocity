@@ -64,6 +64,27 @@ Checks that the `readme` field is properly configured as `"README.md"` in the `[
 
 Ensures that at least one keyword is defined in the `[project]` section of `pyproject.toml`. Keywords help improve package discoverability on PyPI and other package indexes.
 
+#### `badges`
+
+Ensures that `README.md` has the following all badges, each written as a Markdown image linked to its page:
+
+| Badge | Service |
+| --- | --- |
+| Test | GitHub Actions (`Test` workflow) |
+| CodeQL | GitHub code scanning |
+| Code Coverage | Qlty |
+| Maintainability | Qlty |
+| Dependabot | GitHub Dependabot |
+| Python versions | PyPI (via Shields.io) |
+| Social | X (via Shields.io) |
+
+The CodeQL badge can be in either of the following forms, depending on how code scanning is set up:
+
+- **Advanced setup**: the badge of the `CodeQL` workflow in the repository
+  (`https://github.com/<user>/<repository>/workflows/CodeQL/badge.svg`)
+- **Default setup**: the badge of the workflow GitHub provides
+  (`https://github.com/<user>/<repository>/actions/workflows/github-code-scanning/codeql/badge.svg`)
+
 ### Package Configuration Checks
 
 #### `zip-safe-false`
@@ -131,6 +152,7 @@ Available check IDs:
 - `requires-python`
 - `readme`
 - `keywords`
+- `badges`
 - `zip-safe-false`
 - `typed`
 
