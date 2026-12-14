@@ -79,7 +79,8 @@ def test_echo_success_in_subprocess(temp_setup_py: Path) -> None:
                 "Programming Language :: Python :: 3.11, "
                 "Programming Language :: Python :: 3.12, "
                 "Programming Language :: Python :: 3.13, "
-                "Programming Language :: Python :: 3.14\n"
+                "Programming Language :: Python :: 3.14, "
+                "Programming Language :: Python :: 3.15\n"
                 "README.md file not found\n"
                 "Error: Looks there are some of improvements.\n"
             ),

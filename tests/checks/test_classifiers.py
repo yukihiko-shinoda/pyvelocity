@@ -38,7 +38,8 @@ class TestClassifiers:
                     "Python version classifiers don't match requires-python '>=3.10': missing classifiers: "
                     "Programming Language :: Python :: 3.12, "
                     "Programming Language :: Python :: 3.13, "
-                    "Programming Language :: Python :: 3.14"
+                    "Programming Language :: Python :: 3.14, "
+                    "Programming Language :: Python :: 3.15"
                 ),
                 False,
             ),
@@ -111,3 +112,22 @@ class TestClassifiersVersionLogic:
         versions = classifiers_check.get_classifier_python_versions(classifiers)
         expected = {"3.10", "3.11", "3.12"}
         assert versions == expected
+
+    @staticmethod
+    @pytest.mark.parametrize(
+        ("classifier_versions", "requires_python", "expected"),
+        [
+            # 3.99 stands for a version released after LATEST_PYTHON_VERSION was last updated.
+            ({"3.11", "3.99"}, ">=3.11", {"3.99"}),
+            # A newer version that requires-python excludes is still reported as an extra classifier.
+            ({"3.11", "3.99"}, ">=3.11,<3.99", set()),
+            ({"3.11", "3.12"}, ">=3.11", set()),
+        ],
+    )
+    def test_select_versions_newer_than_latest(
+        classifier_versions: set[str],
+        requires_python: str,
+        expected: set[str],
+    ) -> None:
+        """Tests that only versions newer than LATEST_PYTHON_VERSION and allowed by requires-python are selected."""
+        assert Classifiers.select_versions_newer_than_latest(classifier_versions, requires_python) == expected

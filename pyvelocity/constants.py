@@ -2,4 +2,4 @@
 # SPDX-License-Identifier: MIT
 """Constants used throughout PyVelocity."""
 
-LATEST_PYTHON_VERSION = "3.14"
+LATEST_PYTHON_VERSION = "3.15"

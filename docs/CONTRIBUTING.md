@@ -108,6 +108,22 @@ To run a subset of tests:
 uv run pytest tests/test_pyvelocity.py
 ```
 
+## Supporting a New Python Version
+
+A reminder for the maintainers, for each October when a new Python version is released.
+The `requires-python` check expects projects to support `LATEST_PYTHON_VERSION`, so updating it
+makes PyVelocity recommend the new version.
+Until then, the `classifiers` check still accepts classifiers for versions newer than the constant,
+so projects that support the new version early are not reported.
+
+Update the following all places:
+
+1. `LATEST_PYTHON_VERSION` in `pyvelocity/constants.py`
+2. The `Programming Language :: Python :: 3.X` classifier in `pyproject.toml`
+3. `support-python-versions` in `.github/workflows/test.yml`
+4. Tests and test resources that expect the previous latest version
+   (search `tests/` for the previous version, e.g. `3.15`)
+
 ## Deploying
 
 A reminder for the maintainers on how to deploy.
