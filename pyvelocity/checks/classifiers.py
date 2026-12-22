@@ -124,10 +124,10 @@ class Classifiers(Check):
     def get_classifier_python_versions(self, classifiers: list[str]) -> set[str]:
         """Extract Python versions from Programming Language :: Python :: X.Y classifiers."""
         versions = set()
-        python_version_pattern = r"^Programming Language :: Python :: (\d+\.\d+)$"
+        python_version_pattern = r"Programming Language :: Python :: (\d+\.\d+)"
 
         for classifier in classifiers:
-            match = re.match(python_version_pattern, classifier.strip())
+            match = re.fullmatch(python_version_pattern, classifier.strip())
             if match:
                 versions.add(match.group(1))
 
