@@ -1,0 +1,21 @@
+[tool.docformatter]
+wrap-descriptions = 119
+wrap-summaries = 119
+
+[tool.flake8]
+max_line_length = 109
+extend_select = ["B9"]
+extend_ignore = ["E501"]
+
+[tool.ruff]
+line-length = 119
+select = ["E"]
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = ["E501"]
+
+[tool.pylint]
+disable = [
+    "line-too-long",
+]

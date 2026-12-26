@@ -10,6 +10,7 @@ from pyvelocity.configurations.files.sections import ConfigurationFileParameter
 from pyvelocity.configurations.files.sections import WhereToolDefault
 from pyvelocity.configurations.files.sections import is_not_none_value
 from pyvelocity.configurations.files.sections import ruff
+from pyvelocity.configurations.files.sections.rule_codes import RuleSelection
 from pyvelocity.configurations.tools import Tool
 
 if TYPE_CHECKING:
@@ -27,9 +28,13 @@ class Ruff(Tool):
             ConfigurationFileParameter.NAME_TOOL_DEFAULT + " line-length",
             88,
         )
+        self.rule_selection = RuleSelection(ruff.Ruff.DEFAULT_SELECT, [])
         if configuration_files.py_project_toml:
             self.overwrite(configuration_files.py_project_toml.ruff)
 
     def overwrite(self, section_ruff: ruff.Ruff | None) -> None:
-        if section_ruff and is_not_none_value(section_ruff.line_length):
+        if not section_ruff:
+            return
+        if is_not_none_value(section_ruff.line_length):
             self.line_length = section_ruff.line_length
+        self.rule_selection = section_ruff.rule_selection()

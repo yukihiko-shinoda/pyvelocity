@@ -37,6 +37,10 @@ This check expects flake8-bugbear's B950 to check line length, so it also report
 - B950 is not enabled by `select` or `extend_select` in `[tool.flake8]` (e.g. `extend_select = ["B9"]`)
 - `line-too-long` is not disabled in `[tool.pylint]`, which duplicates B950
 - `format.max-line-length` is set although `line-too-long` is disabled, which leaves it unused
+- Ruff checks E501, which duplicates B950 (Ruff's default selection doesn't include E501, so this applies only when
+  `select` or `extend-select` in `[tool.ruff.lint]` enables it, e.g. `select = ["ALL"]`, without `ignore = ["E501"]`)
+- Flake8 checks E501, which duplicates B950 (Flake8 checks E501 by default, so `extend_ignore = ["E501"]` in
+  `[tool.flake8]` is needed)
 
 #### `using-py-project-toml`
 

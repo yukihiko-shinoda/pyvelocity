@@ -10,6 +10,7 @@ from pyvelocity.configurations.files.sections import ConfigurationFileParameter
 from pyvelocity.configurations.files.sections import WhereToolDefault
 from pyvelocity.configurations.files.sections import flake8
 from pyvelocity.configurations.files.sections import is_not_none_value
+from pyvelocity.configurations.files.sections.rule_codes import RuleSelection
 from pyvelocity.configurations.tools import Tool
 
 if TYPE_CHECKING:
@@ -28,6 +29,7 @@ class Flake8(Tool):
             79,
         )
         self.selects_b950 = False
+        self.rule_selection = RuleSelection(flake8.Flake8.DEFAULT_SELECT, [])
         if configuration_files.py_project_toml:
             self.overwrite(configuration_files.py_project_toml.flake8)
 
@@ -37,3 +39,4 @@ class Flake8(Tool):
         if is_not_none_value(section_flake8.max_line_length):
             self.max_line_length = section_flake8.max_line_length
         self.selects_b950 = section_flake8.selects_b950()
+        self.rule_selection = section_flake8.rule_selection()

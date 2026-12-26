@@ -17,6 +17,7 @@ from pyvelocity.configurations.tools.flake8 import Flake8 as ToolFlake8
 
 if TYPE_CHECKING:
     from pyvelocity.configurations.files.sections import ConfigurationFileParameter
+    from pyvelocity.configurations.files.sections.rule_codes import RuleSelection
     from pyvelocity.configurations.tools.pylint import Pylint
 
 
@@ -112,6 +113,30 @@ class PylintLineTooLong:
         return ""
 
 
+class PycodestyleE501:
+    """Advice to leave the line length check to B950 in flake8-bugbear instead of E501 in Ruff or Flake8.
+
+    E501 reports every line longer than the line length, so it duplicates the work of B950 and also defeats the 10%
+    tolerance B950 gives.
+    """
+
+    CODE = "E501"
+
+    def __init__(self, tool_name: str, where_to_ignore: str, rule_selection: RuleSelection) -> None:
+        self.tool_name = tool_name
+        self.where_to_ignore = where_to_ignore
+        self.rule_selection = rule_selection
+
+    def build_message(self) -> str:
+        """Build the advice, or an empty string when the tool doesn't check E501."""
+        if not self.rule_selection.is_enabled(self.CODE):
+            return ""
+        return (
+            f"{self.tool_name} E501 is enabled although B950 in flake8-bugbear checks line length. "
+            f'Disable it by adding "E501" to {self.where_to_ignore}'
+        )
+
+
 class Flake8BugbearB950:
     """Requirement to check line length with B950 in flake8-bugbear, which this check is built on."""
 
@@ -130,10 +155,14 @@ class LineLength(Check):
     ID = "line-length"
 
     def execute(self) -> Result:
+        ruff = self.configurations.ruff
+        flake8 = self.configurations.flake8
         messages = [
             self.check_consistency(),
-            Flake8BugbearB950(self.configurations.flake8).build_message(),
+            Flake8BugbearB950(flake8).build_message(),
             PylintLineTooLong(self.configurations.pylint).build_message(),
+            PycodestyleE501(ruff.NAME, "ignore in [tool.ruff.lint]", ruff.rule_selection).build_message(),
+            PycodestyleE501(flake8.NAME, "extend_ignore in [tool.flake8]", flake8.rule_selection).build_message(),
         ]
         message = "\n".join(message for message in messages if message)
         return Result(self.ID, not message, message)
