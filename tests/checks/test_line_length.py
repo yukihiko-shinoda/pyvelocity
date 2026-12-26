@@ -53,6 +53,32 @@ class TestLineLength:
                 ),
                 False,
             ),
+            # Options in [tool.ruff.lint] take precedence over their deprecated forms in [tool.ruff].
+            (["pyproject_line_length_e501_ignored.toml"], "", True),
+            (
+                ["pyproject_line_length_ruff_e501_enabled.toml"],
+                (
+                    "Ruff E501 is enabled although B950 in flake8-bugbear checks line length. "
+                    'Disable it by adding "E501" to ignore in [tool.ruff.lint]'
+                ),
+                False,
+            ),
+            (
+                ["pyproject_line_length_ruff_e501_enabled_by_top_level.toml"],
+                (
+                    "Ruff E501 is enabled although B950 in flake8-bugbear checks line length. "
+                    'Disable it by adding "E501" to ignore in [tool.ruff.lint]'
+                ),
+                False,
+            ),
+            (
+                ["pyproject_line_length_flake8_e501_enabled.toml"],
+                (
+                    "Flake8 E501 is enabled although B950 in flake8-bugbear checks line length. "
+                    'Disable it by adding "E501" to extend_ignore in [tool.flake8]'
+                ),
+                False,
+            ),
         ],
     )
     def test_execute(

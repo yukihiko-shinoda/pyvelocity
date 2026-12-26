@@ -1,0 +1,18 @@
+[tool.docformatter]
+wrap-descriptions = 119
+wrap-summaries = 119
+
+[tool.flake8]
+max_line_length = 109
+extend_select = ["B9"]
+extend_ignore = ["E501"]
+
+[tool.ruff]
+line-length = 119
+# The deprecated form placed directly in [tool.ruff].
+select = ["E"]
+
+[tool.pylint]
+disable = [
+    "line-too-long",
+]

@@ -27,9 +27,14 @@ class Ruff(Tool):
             ConfigurationFileParameter.NAME_TOOL_DEFAULT + " line-length",
             88,
         )
+        # Ruff's default selection doesn't include E501.
+        self.checks_e501 = False
         if configuration_files.py_project_toml:
             self.overwrite(configuration_files.py_project_toml.ruff)
 
     def overwrite(self, section_ruff: ruff.Ruff | None) -> None:
-        if section_ruff and is_not_none_value(section_ruff.line_length):
+        if not section_ruff:
+            return
+        if is_not_none_value(section_ruff.line_length):
             self.line_length = section_ruff.line_length
+        self.checks_e501 = section_ruff.checks_e501()

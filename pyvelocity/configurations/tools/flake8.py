@@ -28,6 +28,8 @@ class Flake8(Tool):
             79,
         )
         self.selects_b950 = False
+        # Flake8 enables E501 of pycodestyle by default.
+        self.checks_e501 = True
         if configuration_files.py_project_toml:
             self.overwrite(configuration_files.py_project_toml.flake8)
 
@@ -37,3 +39,4 @@ class Flake8(Tool):
         if is_not_none_value(section_flake8.max_line_length):
             self.max_line_length = section_flake8.max_line_length
         self.selects_b950 = section_flake8.selects_b950()
+        self.checks_e501 = section_flake8.checks_e501()

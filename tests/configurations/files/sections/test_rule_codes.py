@@ -1,0 +1,53 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Yukihiko Shinoda
+# SPDX-License-Identifier: MIT
+"""Tests for rule_codes module."""
+
+import pytest
+
+from pyvelocity.configurations.files.sections.rule_codes import RuleSelection
+from pyvelocity.configurations.files.sections.rule_codes import split_codes
+
+
+class TestSplitCodes:
+    """Test for split_codes."""
+
+    @staticmethod
+    @pytest.mark.parametrize(
+        ("value", "expected"),
+        [
+            (None, []),
+            (["E501", " b9 "], ["E501", "B9"]),
+            ("E,F, w ,", ["E", "F", "W"]),
+        ],
+    )
+    def test_split(value: object, expected: list[str]) -> None:
+        """Tests that a list or a comma-separated string is split into uppercase codes without empty ones."""
+        assert split_codes(value) == expected
+
+
+class TestRuleSelection:
+    """Test for RuleSelection."""
+
+    @staticmethod
+    @pytest.mark.parametrize(
+        ("select", "ignore", "expected"),
+        [
+            # Ruff's default selection doesn't match E501.
+            (["E4", "E7", "E9", "F"], [], False),
+            (["E"], [], True),
+            (["E"], ["E501"], False),
+            # The longer prefix wins.
+            (["E501"], ["E"], True),
+            (["E5"], ["E50"], False),
+            # The ignore side wins a tie.
+            (["E501"], ["E501"], False),
+            (["ALL"], [], True),
+            (["ALL"], ["E"], False),
+            (["E"], ["ALL"], True),
+            (["ALL"], ["ALL"], False),
+            ([], [], False),
+        ],
+    )
+    def test_is_enabled(select: list[str], ignore: list[str], *, expected: bool) -> None:
+        """Tests that the longest matching prefix decides, with the ignore side winning a tie."""
+        assert RuleSelection(select, ignore).is_enabled("E501") == expected
