@@ -8,7 +8,7 @@ from pyvelocity.configurations.files.sections.project import Project
 
 
 class Keywords(Check):
-    """Checks that at least one keyword is defined in the project section."""
+    """Check that at least one keyword is defined in the project section."""
 
     ID = "keywords"
 
@@ -22,7 +22,7 @@ class Keywords(Check):
         return self.check_keywords(self.configuration_files.py_project_toml.project)
 
     def check_keywords(self, project: Project) -> Result:
-        """Checks that at least one keyword is defined in the project section."""
+        """Check that at least one keyword is defined in the project section."""
         keywords_value = project.keywords.value
 
         if keywords_value is None:

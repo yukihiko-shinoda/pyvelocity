@@ -12,7 +12,7 @@ from pyvelocity.configurations.tools.pylint import Pylint
 class TestFormat:
     @staticmethod
     @pytest.mark.usefixtures("configured_tmp_path")
-    @pytest.mark.parametrize("files", [("pyproject_success.toml", "setup_pylint.cfg")])
+    @pytest.mark.parametrize("files", [["pyproject_success.toml"]])
     def test(configuration_files: ConfigurationFiles) -> None:
         Format(configuration_files)
 

@@ -18,22 +18,22 @@ class TestClassifiers:
         ("files", "expect_message", "expect_is_ok"),
         [
             (
-                ["pyproject_python_success.toml", "setup_success.cfg"],
+                ["pyproject_python_success.toml"],
                 "",
                 True,
             ),
             (
-                ["pyproject_python_missing_classifiers.toml", "setup_success.cfg"],
+                ["pyproject_python_missing_classifiers.toml"],
                 "classifiers field is missing in [project] section of pyproject.toml",
                 False,
             ),
             (
-                ["pyproject_classifier_missing_requires_python.toml", "setup_success.cfg"],
+                ["pyproject_classifier_missing_requires_python.toml"],
                 "requires-python field is missing in [project] section of pyproject.toml",
                 False,
             ),
             (
-                ["pyproject_classifier_mismatch_missing.toml", "setup_success.cfg"],
+                ["pyproject_classifier_mismatch_missing.toml"],
                 (
                     "Python version classifiers don't match requires-python '>=3.10': missing classifiers: "
                     "Programming Language :: Python :: 3.12, "
@@ -44,7 +44,7 @@ class TestClassifiers:
                 False,
             ),
             (
-                ["pyproject_classifier_mismatch_extra.toml", "setup_success.cfg"],
+                ["pyproject_classifier_mismatch_extra.toml"],
                 (
                     "Python version classifiers don't match requires-python '>=3.11': extra classifiers: "
                     "Programming Language :: Python :: 3.9, Programming Language :: Python :: 3.10"
@@ -52,17 +52,17 @@ class TestClassifiers:
                 False,
             ),
             (
-                ["pyproject_no_project.toml", "setup_success.cfg"],
+                ["pyproject_no_project.toml"],
                 "Project section is missing in pyproject.toml",
                 False,
             ),
             (
-                ["pyproject_classifier_non_list.toml", "setup_success.cfg"],
+                ["pyproject_classifier_non_list.toml"],
                 "classifiers field must be a list in [project] section of pyproject.toml",
                 False,
             ),
             (
-                ["pyproject_classifier_invalid_requires_python.toml", "setup_success.cfg"],
+                ["pyproject_classifier_invalid_requires_python.toml"],
                 "Could not parse requires-python 'invalid-version' in [project] section of pyproject.toml",
                 False,
             ),

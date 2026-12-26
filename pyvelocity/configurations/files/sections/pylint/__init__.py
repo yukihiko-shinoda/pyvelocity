@@ -52,7 +52,6 @@ class DisabledMessages:
         return [name for name in names if name]
 
 
-# Reason: Aggregation class. pylint: disable=too-many-instance-attributes
 @dataclass
 class Pylint:
     """Node of pylint."""
@@ -60,27 +59,7 @@ class Pylint:
     NAME: ClassVar[str] = "pylint"
     # Ways to disable `line-too-long`: its symbol, its ID, its category (convention), and all messages.
     NAMES_DISABLING_LINE_TOO_LONG: ClassVar[frozenset[str]] = frozenset({"line-too-long", "c0301", "c", "all"})
-    main: None
-    basic: None
-    classes: None
-    design: None
-    exceptions: None
     format: Format | None
-    imports: None
-    logging: None
-    method_args: None
-    miscellaneous: None
-    refactoring: None
-    similarities: None
-    spelling: None
-    string: None
-    typecheck: None
-    variables: None
-    broad_try_clause: None
-    code_style: None
-    deprecated_builtins: None
-    parameter_documentation: None
-    typing: None
     disabled_messages: frozenset[str]
 
     def disables_line_too_long(self) -> bool:
@@ -96,31 +75,11 @@ class PyProjectTomlPylintFactory:
         node: str,
         tool: dict[str, dict[str, Any] | None],
     ) -> Pylint | None:
-        """Creates node of Pylint."""
+        """Create node of Pylint."""
         config = tool.get(Pylint.NAME)
         if not config:
             return None
         return Pylint(
-            None,
-            None,
-            None,
-            None,
-            None,
-            PyProjectTomlSectionFactory.create(py_project_toml, f"{node}.{Pylint.NAME}", Format, config),
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-            DisabledMessages(config).collect(),
+            format=PyProjectTomlSectionFactory.create(py_project_toml, f"{node}.{Pylint.NAME}", Format, config),
+            disabled_messages=DisabledMessages(config).collect(),
         )

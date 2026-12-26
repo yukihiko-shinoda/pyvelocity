@@ -18,17 +18,17 @@ class TestRequiresPython:
         ("files", "expect_message", "expect_is_ok"),
         [
             (
-                ["pyproject_python_success.toml", "setup_success.cfg"],
+                ["pyproject_python_success.toml"],
                 "",
                 True,
             ),
             (
-                ["pyproject_python_missing_requires.toml", "setup_success.cfg"],
+                ["pyproject_python_missing_requires.toml"],
                 "requires-python field is missing in [project] section of pyproject.toml",
                 False,
             ),
             (
-                ["pyproject_python_old_requires.toml", "setup_success.cfg"],
+                ["pyproject_python_old_requires.toml"],
                 (
                     "requires-python should support Python 3.15, "
                     "but found '>=3.16' in [project] section of pyproject.toml"
@@ -36,7 +36,7 @@ class TestRequiresPython:
                 False,
             ),
             (
-                ["pyproject_no_project.toml", "setup_success.cfg"],
+                ["pyproject_no_project.toml"],
                 "Project section is missing in pyproject.toml",
                 False,
             ),

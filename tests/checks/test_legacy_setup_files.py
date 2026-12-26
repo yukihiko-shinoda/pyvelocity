@@ -67,3 +67,37 @@ class TestLegacySetupFiles:
         result = legacy_check.execute()
         assert result.message == "Legacy setup files found: setup.py, setup.cfg. Use pyproject.toml instead."
         assert result.is_ok is False
+
+    @staticmethod
+    @pytest.mark.usefixtures("setup_cfg")
+    @pytest.mark.parametrize(
+        ("setup_cfg", "expected_message"),
+        [
+            (
+                "[flake8]\nmax-line-length = 119\n",
+                (
+                    "Legacy setup files found: setup.cfg. Use pyproject.toml instead.\n"
+                    "setup.cfg has [flake8] section, which pyvelocity doesn't read. "
+                    "Move it to [tool.flake8] in pyproject.toml, and install Flake8-pyproject "
+                    "(https://pypi.org/project/Flake8-pyproject/) so that Flake8 reads it."
+                ),
+            ),
+            (
+                "[metadata]\nname = test\n",
+                "Legacy setup files found: setup.cfg. Use pyproject.toml instead.",
+            ),
+            (
+                "max-line-length = 119\n",
+                "Legacy setup files found: setup.cfg. Use pyproject.toml instead.",
+            ),
+        ],
+        ids=["flake8-section", "no-flake8-section", "unparsable"],
+        indirect=["setup_cfg"],
+    )
+    def test_flake8_section_hint(expected_message: str) -> None:
+        """The hint to move flake8 settings appears only when setup.cfg has a [flake8] section."""
+        configuration_files = ConfigurationFiles()
+        configurations = Configurations(configuration_files)
+        result = LegacySetupFiles(configuration_files, configurations).execute()
+        assert result.message == expected_message
+        assert result.is_ok is False

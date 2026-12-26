@@ -42,7 +42,8 @@ source /workspace/.venv/bin/activate
 The codebase follows a modular architecture with three main components:
 
 ### 1. Configuration Management (`pyvelocity/configurations/`)
-- **Files layer** (`files/`): Parses pyproject.toml and setup.cfg files
+- **Files layer** (`files/`): Parses pyproject.toml and README.md (setup.py and setup.cfg are only detected by the
+  `legacy-setup-files` check, never parsed)
 - **Tools layer** (`tools/`): Abstracts configuration for each tool (Black, isort, flake8, Pylint, docformatter)
 - **Aggregation** (`aggregation.py`): Combines all tool configurations
 

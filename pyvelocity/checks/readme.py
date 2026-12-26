@@ -8,7 +8,7 @@ from pyvelocity.configurations.files.sections.project import Project
 
 
 class Readme(Check):
-    """Checks that readme = "README.md" in project section."""
+    """Check that readme = "README.md" in project section."""
 
     ID = "readme"
 
@@ -21,7 +21,7 @@ class Readme(Check):
         return self.check_readme(self.configuration_files.py_project_toml.project)
 
     def check_readme(self, project: Project) -> Result:
-        """Checks that readme = "README.md" in project section."""
+        """Check that readme = "README.md" in project section."""
         readme_value = project.readme.value
         if readme_value is None:
             return Result(

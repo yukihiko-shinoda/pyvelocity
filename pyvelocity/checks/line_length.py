@@ -80,7 +80,7 @@ class Error:
         self.parameters = parameters
 
     def build_message(self) -> str:
-        """Builds message."""
+        """Build message."""
         parameters = (param for param in self.parameters if param.value != self.most_common[0])
         messages = [param.message for param in parameters]
         return f"Line length are not consistent.\n\tMost common = {self.most_common[0]}\n\t" + "\n\t".join(messages)

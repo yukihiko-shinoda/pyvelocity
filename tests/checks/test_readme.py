@@ -18,22 +18,22 @@ class TestReadme:
         ("files", "expect_message", "expect_is_ok"),
         [
             (
-                ["pyproject_success.toml", "setup_success.cfg"],
+                ["pyproject_success.toml"],
                 "",
                 True,
             ),
             (
-                ["pyproject_readme_missing.toml", "setup_success.cfg"],
+                ["pyproject_readme_missing.toml"],
                 "readme field is missing in [project] section of pyproject.toml",
                 False,
             ),
             (
-                ["pyproject_readme_wrong.toml", "setup_success.cfg"],
+                ["pyproject_readme_wrong.toml"],
                 "readme should be \"README.md\", but found 'README.rst' in [project] section of pyproject.toml",
                 False,
             ),
             (
-                ["pyproject_no_project.toml", "setup_success.cfg"],
+                ["pyproject_no_project.toml"],
                 "Project section is missing in pyproject.toml",
                 False,
             ),
