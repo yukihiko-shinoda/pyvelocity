@@ -18,7 +18,8 @@ class LegacySetupFiles(Check):
     ID = "legacy-setup-files"
     MESSAGE_FLAKE8 = (
         "setup.cfg has [flake8] section, which pyvelocity doesn't read. "
-        "Move it to [tool.flake8] in pyproject.toml (Flake8-pyproject)."
+        "Move it to [tool.flake8] in pyproject.toml, and install Flake8-pyproject "
+        "(https://pypi.org/project/Flake8-pyproject/) so that Flake8 reads it."
     )
 
     def execute(self) -> Result:

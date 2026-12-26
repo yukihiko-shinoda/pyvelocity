@@ -106,7 +106,8 @@ class TestMain:
         assert result.output == (
             "Legacy setup files found: setup.cfg. Use pyproject.toml instead.\n"
             "setup.cfg has [flake8] section, which pyvelocity doesn't read. "
-            "Move it to [tool.flake8] in pyproject.toml (Flake8-pyproject).\n"
+            "Move it to [tool.flake8] in pyproject.toml, and install Flake8-pyproject "
+            "(https://pypi.org/project/Flake8-pyproject/) so that Flake8 reads it.\n"
             "README.md file not found\n"
             "Error: Looks there are some of improvements.\n"
         )

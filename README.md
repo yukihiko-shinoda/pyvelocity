@@ -46,7 +46,7 @@ Verifies that your project uses `pyproject.toml` for configuration instead of le
 
 Ensures that neither `setup.py` nor `setup.cfg` files are present in the project. These legacy configuration files should be replaced with `pyproject.toml` for modern Python packaging.
 
-pyvelocity reads tool settings only from `pyproject.toml`. When `setup.cfg` has a `[flake8]` section, the warning also suggests moving it to `[tool.flake8]` in `pyproject.toml` (read by Flake8 through [Flake8-pyproject](https://github.com/john-hen/Flake8-pyproject)). Otherwise, the `line-length` check would compare against Flake8's default `max-line-length` of 79 instead of your setting.
+pyvelocity reads tool settings only from `pyproject.toml`. When `setup.cfg` has a `[flake8]` section, the warning also suggests moving it to `[tool.flake8]` in `pyproject.toml` and installing [Flake8-pyproject](https://pypi.org/project/Flake8-pyproject/), since Flake8 itself doesn't read `pyproject.toml`. Otherwise, the `line-length` check would compare against Flake8's default `max-line-length` of 79 instead of your setting.
 
 ### Project Metadata Checks
 
