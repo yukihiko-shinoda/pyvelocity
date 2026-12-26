@@ -15,71 +15,94 @@ class TestLineLength:
     """Test for LineLength check."""
 
     @staticmethod
-    @pytest.mark.usefixtures("configured_tmp_path")
+    # usefixtures sets the fixture up before configuration_files, which reads pyproject.toml when created.
+    @pytest.mark.usefixtures("line_length_py_project_toml")
     @pytest.mark.parametrize(
-        ("files", "expect_message", "expect_is_ok"),
+        ("line_length_py_project_toml", "expect_message", "expect_is_ok"),
         [
             # Pylint's default max-line-length 100 is ignored since line-too-long is disabled.
-            (["pyproject_line_length_flake8_109.toml"], "", True),
+            pytest.param({}, "", True, id="all-passed"),
             # flake8 selects codes by prefix, case-insensitively, from a comma-separated string as well.
-            (["pyproject_line_length_flake8_b950_selected_by_string.toml"], "", True),
-            (
-                ["pyproject_line_length_flake8_b950_not_selected.toml"],
+            pytest.param(
+                {"tool.flake8": ("max_line_length = 109", 'select = "E,F,W,b950"', 'ignore = "w503, e501"')},
+                "",
+                True,
+                id="flake8-codes-by-string",
+            ),
+            pytest.param(
+                {"tool.flake8": ("max_line_length = 109", 'extend_ignore = ["E501"]')},
                 'B950 in flake8-bugbear is not enabled. Enable it by adding "B9" to extend_select in [tool.flake8]',
                 False,
+                id="flake8-b950-not-selected",
             ),
-            (
-                ["pyproject_line_length_flake8_108.toml"],
+            pytest.param(
+                {"tool.flake8": ("max_line_length = 108", 'extend_select = ["B9"]', 'extend_ignore = ["E501"]')},
                 (
                     "Line length are not consistent.\n"
                     "\tMost common = 119\n"
                     "\tpyproject.toml tool.flake8 max-line-length = 108 (B950 in flake8-bugbear allows up to: 118)"
                 ),
                 False,
+                id="flake8-max-line-length-108",
             ),
-            (
-                ["pyproject_line_length_pylint_line_too_long_enabled.toml"],
+            pytest.param(
+                {"tool.pylint": None, "tool.pylint.format": ("max-line-length = 119",)},
                 (
                     "Pylint line-too-long is enabled although B950 in flake8-bugbear checks line length. "
                     'Disable it by adding "line-too-long" to disable in [tool.pylint]'
                 ),
                 False,
+                id="pylint-line-too-long-enabled",
             ),
-            (
-                ["pyproject_line_length_pylint_max_line_length_unused.toml"],
+            pytest.param(
+                {"tool.pylint.format": ("max-line-length = 119",)},
                 (
                     "pyproject.toml tool.pylint.format max-line-length = 119 is unused "
                     "since Pylint line-too-long is disabled. Remove it"
                 ),
                 False,
+                id="pylint-max-line-length-unused",
             ),
             # Options in [tool.ruff.lint] take precedence over their deprecated forms in [tool.ruff].
-            (["pyproject_line_length_e501_ignored.toml"], "", True),
-            (
-                ["pyproject_line_length_ruff_e501_enabled.toml"],
+            pytest.param(
+                {
+                    "tool.ruff": ("line-length = 119", 'select = ["E"]'),
+                    "tool.ruff.lint": ('select = ["ALL"]', 'ignore = ["E501"]'),
+                },
+                "",
+                True,
+                id="ruff-e501-ignored",
+            ),
+            pytest.param(
+                {"tool.ruff.lint": ('select = ["ALL"]',)},
                 (
                     "Ruff E501 is enabled although B950 in flake8-bugbear checks line length. "
                     'Disable it by adding "E501" to ignore in [tool.ruff.lint]'
                 ),
                 False,
+                id="ruff-e501-enabled",
             ),
-            (
-                ["pyproject_line_length_ruff_e501_enabled_by_top_level.toml"],
+            # The deprecated form placed directly in [tool.ruff] still applies.
+            pytest.param(
+                {"tool.ruff": ("line-length = 119", 'select = ["E"]')},
                 (
                     "Ruff E501 is enabled although B950 in flake8-bugbear checks line length. "
                     'Disable it by adding "E501" to ignore in [tool.ruff.lint]'
                 ),
                 False,
+                id="ruff-e501-enabled-by-top-level",
             ),
-            (
-                ["pyproject_line_length_flake8_e501_enabled.toml"],
+            pytest.param(
+                {"tool.flake8": ("max_line_length = 109", 'extend_select = ["B9"]')},
                 (
                     "Flake8 E501 is enabled although B950 in flake8-bugbear checks line length. "
                     'Disable it by adding "E501" to extend_ignore in [tool.flake8]'
                 ),
                 False,
+                id="flake8-e501-enabled",
             ),
         ],
+        indirect=["line_length_py_project_toml"],
     )
     def test_execute(
         configuration_files: ConfigurationFiles,

@@ -7,6 +7,7 @@ from __future__ import annotations
 import shutil
 import tempfile
 from pathlib import Path
+from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 import pytest
@@ -21,6 +22,7 @@ from pyvelocity.configurations.files.py_project_toml import PyProjectToml
 if TYPE_CHECKING:
     from collections.abc import Callable
     from collections.abc import Generator
+    from collections.abc import Mapping
 
     from pyvelocity.configurations.files.sections.setuptools import Setuptools
 
@@ -68,6 +70,37 @@ def configured_tmp_path(ch_tmp_path: Path, resource_path_root: Path, files: list
     """Prepare pyproject.toml in temporary directory."""
     shutil.copy(resource_path_root / files[0], ch_tmp_path / "pyproject.toml")
     return ch_tmp_path
+
+
+# Sections of pyproject.toml that pass every advice of the line-length check, each given as its lines.
+LINE_LENGTH_SECTIONS: Mapping[str, tuple[str, ...]] = MappingProxyType(
+    {
+        "tool.docformatter": ("wrap-descriptions = 119", "wrap-summaries = 119"),
+        "tool.flake8": ("max_line_length = 109", 'extend_select = ["B9"]', 'extend_ignore = ["E501"]'),
+        "tool.ruff": ("line-length = 119",),
+        "tool.pylint": ('disable = ["line-too-long"]',),
+    },
+)
+
+
+@pytest.fixture
+# Reason: Pylint reports requesting the ch_tmp_path fixture by its argument name as redefining it:
+# - redefined-outer-name / W0621 - Pylint documentation
+#   https://pylint.readthedocs.io/en/stable/user_guide/messages/warning/redefined-outer-name.html
+# pylint: disable-next=redefined-outer-name
+def line_length_py_project_toml(ch_tmp_path: Path, request: pytest.FixtureRequest) -> Path:
+    """Write pyproject.toml of `LINE_LENGTH_SECTIONS` with the sections given by indirect parametrization.
+
+    Each given section replaces the one of the same name or is added, and a section given as None is removed, so that
+    each test case states only the settings it is about.
+    """
+    sections: dict[str, tuple[str, ...] | None] = {**LINE_LENGTH_SECTIONS, **request.param}
+    content = "\n".join(
+        f"[{name}]\n" + "\n".join(lines) + "\n" for name, lines in sections.items() if lines is not None
+    )
+    path = ch_tmp_path / "pyproject.toml"
+    path.write_text(content, encoding="utf-8")
+    return path
 
 
 def _create_temp_pyproject_toml(content: str) -> PyProjectToml:
