@@ -12,6 +12,7 @@ from pyvelocity.configurations.files.sections import ConfigurationFileParameter
 from pyvelocity.configurations.files.sections import Section
 from pyvelocity.configurations.files.sections.rule_codes import RuleOptions
 from pyvelocity.configurations.files.sections.rule_codes import RuleSelection
+from pyvelocity.configurations.files.sections.rule_codes import split_codes
 
 
 @dataclass
@@ -30,6 +31,7 @@ class Ruff(Section):
         "extend-select",
         "ignore",
         "extend-ignore",
+        "external",
     ]
     # Ruff's default selection, which doesn't include E501.
     DEFAULT_SELECT: ClassVar[tuple[str, ...]] = ("E4", "E7", "E9", "F")
@@ -39,6 +41,7 @@ class Ruff(Section):
     _extend_select: ConfigurationFileParameter[object]
     _ignore: ConfigurationFileParameter[object]
     _extend_ignore: ConfigurationFileParameter[object]
+    _external: ConfigurationFileParameter[object]
 
     def rule_selection(self) -> RuleSelection:
         """Return the rules selected and ignored, resolved from the options as Ruff does."""
@@ -49,6 +52,10 @@ class Ruff(Section):
             self.get_rule_option("extend-ignore"),
         )
         return options.to_selection(self.DEFAULT_SELECT)
+
+    def external(self) -> list[str]:
+        """Return the rule codes unsupported by Ruff whose `# noqa` comments Ruff keeps."""
+        return split_codes(self.get_rule_option("external"))
 
     def get_rule_option(self, name: str) -> object:
         """Return the option in `[tool.ruff.lint]`, falling back to its deprecated form in `[tool.ruff]`."""
@@ -61,5 +68,6 @@ class Ruff(Section):
             "extend-select": self._extend_select,
             "ignore": self._ignore,
             "extend-ignore": self._extend_ignore,
+            "external": self._external,
         }
         return top_level[name].value

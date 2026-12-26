@@ -29,6 +29,7 @@ class Ruff(Tool):
             88,
         )
         self.rule_selection = RuleSelection(ruff.Ruff.DEFAULT_SELECT, [])
+        self.external: list[str] = []
         if configuration_files.py_project_toml:
             self.overwrite(configuration_files.py_project_toml.ruff)
 
@@ -38,3 +39,4 @@ class Ruff(Tool):
         if is_not_none_value(section_ruff.line_length):
             self.line_length = section_ruff.line_length
         self.rule_selection = section_ruff.rule_selection()
+        self.external = section_ruff.external()

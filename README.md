@@ -42,6 +42,22 @@ This check expects flake8-bugbear's B950 to check line length, so it also report
 - Flake8 checks E501, which duplicates B950 (Flake8 checks E501 by default, so `extend_ignore = ["E501"]` in
   `[tool.flake8]` is needed)
 
+#### `ruff-external`
+
+Ensures that Ruff keeps the `# noqa` comments for rules that only Flake8 plugins check. Ruff's RUF100 reports such
+comments as unused and its fix removes them, unless their codes are listed in `external` in `[tool.ruff.lint]`.
+
+This check applies only when both of the following are true:
+
+- RUF100 is enabled in Ruff (e.g. `select = ["ALL"]` or `extend-select = ["RUF100"]` in `[tool.ruff.lint]`)
+- `pyproject.toml` has a `[tool.flake8]` section
+
+Then it reports each of the following all codes missing from `external`, unless Flake8 ignores it:
+
+- `B950` (flake8-bugbear), when B950 is enabled by `select` or `extend_select` in `[tool.flake8]`
+- `H` (Openstack/hacking)
+- `DUO` (dlint)
+
 #### `using-py-project-toml`
 
 Verifies that your project uses `pyproject.toml` for configuration instead of legacy files.
