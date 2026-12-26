@@ -94,11 +94,42 @@ def line_length_py_project_toml(ch_tmp_path: Path, request: pytest.FixtureReques
     Each given section replaces the one of the same name or is added, and a section given as None is removed, so that
     each test case states only the settings it is about.
     """
-    sections: dict[str, tuple[str, ...] | None] = {**LINE_LENGTH_SECTIONS, **request.param}
+    return _write_py_project_toml(ch_tmp_path, LINE_LENGTH_SECTIONS, request.param)
+
+
+# Sections of pyproject.toml that pass the ruff-external check while it applies, each given as its lines.
+RUFF_EXTERNAL_SECTIONS: Mapping[str, tuple[str, ...]] = MappingProxyType(
+    {
+        "tool.flake8": ('extend_select = ["B9"]',),
+        "tool.ruff.lint": ('select = ["ALL"]', 'external = ["B950", "DUO", "H"]'),
+    },
+)
+
+
+@pytest.fixture
+# Reason: Pylint reports requesting the ch_tmp_path fixture by its argument name as redefining it:
+# - redefined-outer-name / W0621 - Pylint documentation
+#   https://pylint.readthedocs.io/en/stable/user_guide/messages/warning/redefined-outer-name.html
+# pylint: disable-next=redefined-outer-name
+def ruff_external_py_project_toml(ch_tmp_path: Path, request: pytest.FixtureRequest) -> Path:
+    """Write pyproject.toml of `RUFF_EXTERNAL_SECTIONS` with the sections given by indirect parametrization.
+
+    The given sections are merged the same way as `line_length_py_project_toml`.
+    """
+    return _write_py_project_toml(ch_tmp_path, RUFF_EXTERNAL_SECTIONS, request.param)
+
+
+def _write_py_project_toml(
+    directory: Path,
+    default_sections: Mapping[str, tuple[str, ...]],
+    given_sections: Mapping[str, tuple[str, ...] | None],
+) -> Path:
+    """Write pyproject.toml of the default sections, replaced, added, or removed (by None) by the given ones."""
+    sections = {**default_sections, **given_sections}
     content = "\n".join(
         f"[{name}]\n" + "\n".join(lines) + "\n" for name, lines in sections.items() if lines is not None
     )
-    path = ch_tmp_path / "pyproject.toml"
+    path = directory / "pyproject.toml"
     path.write_text(content, encoding="utf-8")
     return path
 

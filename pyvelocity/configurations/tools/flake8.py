@@ -28,14 +28,18 @@ class Flake8(Tool):
             ConfigurationFileParameter.NAME_TOOL_DEFAULT + " max-line-length",
             79,
         )
+        # Flake8 is regarded as used only when pyproject.toml has its section.
+        self.is_configured = False
         self.selects_b950 = False
         self.rule_selection = RuleSelection(flake8.Flake8.DEFAULT_SELECT, [])
         if configuration_files.py_project_toml:
             self.overwrite(configuration_files.py_project_toml.flake8)
 
     def overwrite(self, section_flake8: flake8.Flake8 | None) -> None:
+        """Overwrite the defaults by the section, which also marks Flake8 as used."""
         if not section_flake8:
             return
+        self.is_configured = True
         if is_not_none_value(section_flake8.max_line_length):
             self.max_line_length = section_flake8.max_line_length
         self.selects_b950 = section_flake8.selects_b950()
