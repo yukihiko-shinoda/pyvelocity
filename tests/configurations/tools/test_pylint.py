@@ -19,13 +19,15 @@ class TestFormat:
 
 class TestPylint:
     @staticmethod
-    @pytest.mark.usefixtures("configured_tmp_path")
+    # usefixtures sets the fixture up before configuration_files, which reads pyproject.toml when created.
+    @pytest.mark.usefixtures("line_length_py_project_toml")
     @pytest.mark.parametrize(
-        ("files", "expected"),
+        ("line_length_py_project_toml", "expected"),
         [
-            (["pyproject_line_length_pylint_line_too_long_enabled.toml"], True),
-            (["pyproject_line_length_flake8_109.toml"], False),
+            pytest.param({"tool.pylint": None}, True, id="line-too-long-enabled"),
+            pytest.param({}, False, id="line-too-long-disabled"),
         ],
+        indirect=["line_length_py_project_toml"],
     )
     def test_checks_line_length(configuration_files: ConfigurationFiles, *, expected: bool) -> None:
         assert Pylint(configuration_files).checks_line_length is expected
