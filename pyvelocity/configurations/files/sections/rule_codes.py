@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 from typing import ClassVar
 
@@ -48,3 +49,19 @@ class RuleSelection:
             if selector == cls.SELECTOR_ALL or code.startswith(selector)
         ]
         return max(matches, default=cls.NOT_MATCHED)
+
+
+@dataclass(frozen=True)
+class RuleOptions:
+    """Raw rule selection options of a linter, each a list or a comma-separated string of codes, or None."""
+
+    select: object
+    extend_select: object
+    ignore: object
+    extend_ignore: object
+
+    def to_selection(self, default_select: Iterable[str]) -> RuleSelection:
+        """Resolve the options, using the linter's default selection when `select` is not set."""
+        select = list(default_select) if self.select is None else split_codes(self.select)
+        select += split_codes(self.extend_select)
+        return RuleSelection(select, split_codes(self.ignore) + split_codes(self.extend_ignore))

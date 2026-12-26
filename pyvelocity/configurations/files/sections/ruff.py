@@ -10,8 +10,8 @@ from typing import ClassVar
 
 from pyvelocity.configurations.files.sections import ConfigurationFileParameter
 from pyvelocity.configurations.files.sections import Section
+from pyvelocity.configurations.files.sections.rule_codes import RuleOptions
 from pyvelocity.configurations.files.sections.rule_codes import RuleSelection
-from pyvelocity.configurations.files.sections.rule_codes import split_codes
 
 
 @dataclass
@@ -40,13 +40,15 @@ class Ruff(Section):
     _ignore: ConfigurationFileParameter[object]
     _extend_ignore: ConfigurationFileParameter[object]
 
-    def checks_e501(self) -> bool:
-        """Return whether E501 of pycodestyle is enabled."""
-        select_value = self.get_rule_option("select")
-        select = list(self.DEFAULT_SELECT) if select_value is None else split_codes(select_value)
-        select += split_codes(self.get_rule_option("extend-select"))
-        ignore = split_codes(self.get_rule_option("ignore")) + split_codes(self.get_rule_option("extend-ignore"))
-        return RuleSelection(select, ignore).is_enabled("E501")
+    def rule_selection(self) -> RuleSelection:
+        """Return the rules selected and ignored, resolved from the options as Ruff does."""
+        options = RuleOptions(
+            self.get_rule_option("select"),
+            self.get_rule_option("extend-select"),
+            self.get_rule_option("ignore"),
+            self.get_rule_option("extend-ignore"),
+        )
+        return options.to_selection(self.DEFAULT_SELECT)
 
     def get_rule_option(self, name: str) -> object:
         """Return the option in `[tool.ruff.lint]`, falling back to its deprecated form in `[tool.ruff]`."""

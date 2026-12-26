@@ -9,6 +9,7 @@ from typing import ClassVar
 
 from pyvelocity.configurations.files.sections import ConfigurationFileParameter
 from pyvelocity.configurations.files.sections import Section
+from pyvelocity.configurations.files.sections.rule_codes import RuleOptions
 from pyvelocity.configurations.files.sections.rule_codes import RuleSelection
 from pyvelocity.configurations.files.sections.rule_codes import split_codes
 
@@ -27,6 +28,8 @@ class Flake8(Section):
     ]
     # flake8 selects error codes by prefix, and B950 stays disabled unless it is selected explicitly.
     CODES_SELECTING_B950: ClassVar[frozenset[str]] = frozenset({"B9", "B95", "B950"})
+    # Flake8 selects every rule unless `select` restricts them.
+    DEFAULT_SELECT: ClassVar[tuple[str, ...]] = (RuleSelection.SELECTOR_ALL,)
     _max_line_length: ConfigurationFileParameter[str | None]
     _select: ConfigurationFileParameter[str | None]
     _extend_select: ConfigurationFileParameter[str | None]
@@ -45,9 +48,12 @@ class Flake8(Section):
         codes = split_codes(self._select.value) + split_codes(self._extend_select.value)
         return not self.CODES_SELECTING_B950.isdisjoint(codes)
 
-    def checks_e501(self) -> bool:
-        """Return whether E501 of pycodestyle is enabled, which Flake8 enables unless `select` restricts it."""
-        select = [RuleSelection.SELECTOR_ALL] if self._select.value is None else split_codes(self._select.value)
-        select += split_codes(self._extend_select.value)
-        ignore = split_codes(self._ignore.value) + split_codes(self._extend_ignore.value)
-        return RuleSelection(select, ignore).is_enabled("E501")
+    def rule_selection(self) -> RuleSelection:
+        """Return the rules selected and ignored, resolved from the options as Flake8 does."""
+        options = RuleOptions(
+            self._select.value,
+            self._extend_select.value,
+            self._ignore.value,
+            self._extend_ignore.value,
+        )
+        return options.to_selection(self.DEFAULT_SELECT)
