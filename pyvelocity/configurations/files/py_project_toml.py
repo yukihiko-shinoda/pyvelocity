@@ -2,9 +2,8 @@
 # SPDX-License-Identifier: MIT
 """Implements pyproject.toml."""
 
+import sys
 from pathlib import Path
-
-import tomli
 
 from pyvelocity.configurations.files import ConfigurationFile
 from pyvelocity.configurations.files.sections.black import Black
@@ -18,6 +17,13 @@ from pyvelocity.configurations.files.sections.pyvelocity import Pyvelocity
 from pyvelocity.configurations.files.sections.ruff import Ruff
 from pyvelocity.configurations.files.sections.setuptools import Setuptools
 
+# tomllib is the standard library version of tomli since Python 3.11, with the same API.
+if sys.version_info >= (3, 11):
+    import tomllib
+# Only Python 3.10 runs this branch, so coverage measured on Python 3.11 or later can't reach it.
+else:  # pragma: no cover
+    import tomli as tomllib
+
 WHERE_PY_PROJECT_TOML = "pyproject.toml"
 
 
@@ -27,7 +33,7 @@ class PyProjectToml(ConfigurationFile):
 
     def __init__(self, path_py_project_toml: Path) -> None:
         super().__init__()
-        parsed_toml = tomli.loads(path_py_project_toml.read_text(encoding="utf-8"))
+        parsed_toml = tomllib.loads(path_py_project_toml.read_text(encoding="utf-8"))
         node_tool = "tool"
         tool = parsed_toml.get(node_tool, {})
         self.black = PyProjectTomlSectionFactory.create(self, node_tool, Black, tool)
