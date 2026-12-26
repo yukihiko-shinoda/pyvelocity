@@ -53,19 +53,14 @@ def test_echo_success_in_subprocess(temp_setup_py: Path) -> None:
     ("files", "expect_exit_code", "expect_message"),
     [
         (
-            ["pyproject_success.toml", "setup_success.cfg"],
+            ["pyproject_success.toml"],
             3,
-            (
-                "Legacy setup files found: setup.cfg. Use pyproject.toml instead.\n"
-                "README.md file not found\n"
-                "Error: Looks there are some of improvements.\n"
-            ),
+            ("README.md file not found\nError: Looks there are some of improvements.\n"),
         ),
         (
-            ["pyproject_error.toml", "setup_error.cfg"],
+            ["pyproject_error.toml"],
             3,
             (
-                "Legacy setup files found: setup.cfg. Use pyproject.toml instead.\n"
                 "Line length are not consistent.\n"
                 "\tMost common = 119\n"
                 "\tpyproject.toml tool.docformatter wrap-summaries = 118\n"
@@ -92,6 +87,29 @@ def test_command_line_interface(configured_cli_runner: CliRunner, expect_exit_co
     result = configured_cli_runner.invoke(cli.main)
     assert result.exit_code == expect_exit_code
     assert result.output == expect_message
+
+
+class TestMain:
+    """Tests for the CLI entry point."""
+
+    @staticmethod
+    @pytest.mark.parametrize(
+        ("files", "cli_runner_with_setup_cfg"),
+        [(["pyproject_success.toml"], "[flake8]\nmax-line-length = 119\n")],
+        indirect=["cli_runner_with_setup_cfg"],
+    )
+    def test_setup_cfg_with_flake8_section(cli_runner_with_setup_cfg: CliRunner) -> None:
+        """The CLI warns about setup.cfg, and hints to move its [flake8] section, before the other results."""
+        result = cli_runner_with_setup_cfg.invoke(cli.main)
+        expected_exit_code = 3
+        assert result.exit_code == expected_exit_code
+        assert result.output == (
+            "Legacy setup files found: setup.cfg. Use pyproject.toml instead.\n"
+            "setup.cfg has [flake8] section, which pyvelocity doesn't read. "
+            "Move it to [tool.flake8] in pyproject.toml (Flake8-pyproject).\n"
+            "README.md file not found\n"
+            "Error: Looks there are some of improvements.\n"
+        )
 
 
 def test_cli_success_path(successful_result: Result) -> None:

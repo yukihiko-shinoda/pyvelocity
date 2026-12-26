@@ -19,12 +19,12 @@ class TestZipSafeFalse:
         ("files", "expect_message", "expect_is_ok"),
         [
             (
-                ["pyproject_setuptools_zip_safe_false.toml", "setup_success.cfg"],
+                ["pyproject_setuptools_zip_safe_false.toml"],
                 "",
                 True,
             ),
             (
-                ["pyproject_setuptools_zip_safe_true.toml", "setup_success.cfg"],
+                ["pyproject_setuptools_zip_safe_true.toml"],
                 (
                     "zip-safe should be \"false\", but found 'true' "
                     "in [tool.setuptools] section of pyproject.toml. "
@@ -34,12 +34,12 @@ class TestZipSafeFalse:
                 False,
             ),
             (
-                ["pyproject_setuptools_zip_safe_missing.toml", "setup_success.cfg"],
+                ["pyproject_setuptools_zip_safe_missing.toml"],
                 "zip-safe field is missing in [tool.setuptools] section of pyproject.toml",
                 False,
             ),
             (
-                ["pyproject_setuptools_missing.toml", "setup_success.cfg"],
+                ["pyproject_setuptools_missing.toml"],
                 "[tool.setuptools] section is missing in pyproject.toml",
                 False,
             ),

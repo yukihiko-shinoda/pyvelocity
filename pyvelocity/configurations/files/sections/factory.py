@@ -28,7 +28,7 @@ class SectionFactory(Generic[TypeVarSection]):
         configuration_file: ConfigurationFile,
         node: str | None,
         class_section: type[TypeVarSection],
-        config: dict[str, str],
+        config: dict[str, Any],
     ) -> None:
         self.configuration_file = configuration_file
         self.node = node
@@ -42,23 +42,10 @@ class SectionFactory(Generic[TypeVarSection]):
         ]
         return self.class_section(self.configuration_file, *configurations)
 
-    def create_configuration_parameter(self, parameter_name: str) -> ConfigurationFileParameter[str | None]:
-        return ConfigurationFileParameter(
-            WhereFile(self.configuration_file, self.class_section, self.node),
-            parameter_name,
-            self.config.get(parameter_name),
-        )
-
-
-class SectionFactoryForPyProjectToml(SectionFactory[TypeVarSection]):
-    """Factory for Section instance for PyProjectToml."""
-
-    def create_configuration_parameter(
-        self,
-        parameter_name: str,
-    ) -> ConfigurationFileParameter[str | None]:
+    def create_configuration_parameter(self, parameter_name: str) -> ConfigurationFileParameter[Any]:
+        """Create the parameter, also accepting its key spelled with underscores instead of hyphens."""
         try:
-            parameter: str | None = self.config[parameter_name]
+            parameter = self.config[parameter_name]
         except KeyError:
             parameter = self.config.get(parameter_name.replace("-", "_"))
         return ConfigurationFileParameter(
@@ -83,4 +70,4 @@ class PyProjectTomlSectionFactory:
         config = tool.get(class_configuration.NAME)
         if config is None:
             return None
-        return SectionFactoryForPyProjectToml(py_project_toml, node, class_configuration, config).create_section()
+        return SectionFactory(py_project_toml, node, class_configuration, config).create_section()

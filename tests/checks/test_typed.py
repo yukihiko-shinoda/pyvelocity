@@ -29,7 +29,7 @@ class TestTyped:
         [
             # Success case: both config and files exist
             (
-                ["pyproject_typed_success.toml", "setup_success.cfg"],
+                ["pyproject_typed_success.toml"],
                 ["testpackage"],
                 ["testpackage/py.typed"],
                 "",
@@ -37,7 +37,7 @@ class TestTyped:
             ),
             # Missing package-data config
             (
-                ["pyproject_typed_missing_package_data.toml", "setup_success.cfg"],
+                ["pyproject_typed_missing_package_data.toml"],
                 ["testpackage"],
                 ["testpackage/py.typed"],
                 (
@@ -48,7 +48,7 @@ class TestTyped:
             ),
             # Wrong package-data config
             (
-                ["pyproject_typed_wrong_package_data.toml", "setup_success.cfg"],
+                ["pyproject_typed_wrong_package_data.toml"],
                 ["testpackage"],
                 ["testpackage/py.typed"],
                 (
@@ -59,7 +59,7 @@ class TestTyped:
             ),
             # Missing py.typed files
             (
-                ["pyproject_typed_success.toml", "setup_success.cfg"],
+                ["pyproject_typed_success.toml"],
                 ["testpackage"],
                 [],
                 "Missing py.typed files in package directories",
@@ -67,7 +67,7 @@ class TestTyped:
             ),
             # Non-dict package-data config
             (
-                ["pyproject_typed_non_dict_package_data.toml", "setup_success.cfg"],
+                ["pyproject_typed_non_dict_package_data.toml"],
                 ["testpackage"],
                 ["testpackage/py.typed"],
                 (
@@ -78,7 +78,7 @@ class TestTyped:
             ),
             # Missing typing classifier
             (
-                ["pyproject_typed_missing_classifier.toml", "setup_success.cfg"],
+                ["pyproject_typed_missing_classifier.toml"],
                 ["testpackage"],
                 ["testpackage/py.typed"],
                 'Missing "Typing :: Typed" classifier in pyproject.toml',
@@ -86,7 +86,7 @@ class TestTyped:
             ),
             # Both config and files missing
             (
-                ["pyproject_typed_missing_package_data.toml", "setup_success.cfg"],
+                ["pyproject_typed_missing_package_data.toml"],
                 ["testpackage"],
                 [],
                 (

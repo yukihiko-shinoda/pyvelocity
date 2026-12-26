@@ -18,7 +18,7 @@ from pyvelocity.configurations.files.sections.pylint import PyProjectTomlPylintF
 class TestPyProjectTomlPylintFactory:
     @staticmethod
     @pytest.mark.usefixtures("configured_tmp_path")
-    @pytest.mark.parametrize("files", [("pyproject_success.toml", "setup_success.cfg")])
+    @pytest.mark.parametrize("files", [["pyproject_success.toml"]])
     def test_none() -> None:
         py_project_toml = PyProjectToml(Path(WHERE_PY_PROJECT_TOML))
         tool: dict[str, dict[str, Any] | None] = {}
@@ -26,7 +26,7 @@ class TestPyProjectTomlPylintFactory:
 
     @staticmethod
     @pytest.mark.usefixtures("configured_tmp_path")
-    @pytest.mark.parametrize("files", [("pyproject_success.toml", "setup_success.cfg")])
+    @pytest.mark.parametrize("files", [["pyproject_success.toml"]])
     @pytest.mark.parametrize(
         ("config", "expected"),
         [
