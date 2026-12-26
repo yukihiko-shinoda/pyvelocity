@@ -31,7 +31,7 @@ def configured_cli_runner(
     resource_path_root: Path,
     files: list[str],
 ) -> Generator[CliRunner, None, None]:
-    """Prepares CLI runner with pyproject.toml in temporary directory."""
+    """Prepare CLI runner with pyproject.toml in temporary directory."""
     runner = CliRunner()
     with runner.isolated_filesystem(temp_dir=tmp_path) as temp_dir:
         shutil.copy(resource_path_root / files[0], Path(temp_dir) / "pyproject.toml")
@@ -41,7 +41,7 @@ def configured_cli_runner(
 @pytest.fixture
 # Reason: Using fixture. pylint: disable-next=redefined-outer-name
 def cli_runner_with_setup_cfg(configured_cli_runner: CliRunner, request: pytest.FixtureRequest) -> CliRunner:
-    """Adds setup.cfg with the content given by indirect parametrization to the CLI runner's directory."""
+    """Add setup.cfg with the content given by indirect parametrization to the CLI runner's directory."""
     Path("setup.cfg").write_text(request.param, encoding="utf-8")
     return configured_cli_runner
 
@@ -49,7 +49,7 @@ def cli_runner_with_setup_cfg(configured_cli_runner: CliRunner, request: pytest.
 @pytest.fixture
 # Reason: Using fixture. pylint: disable-next=redefined-outer-name
 def setup_cfg(ch_tmp_path: Path, request: pytest.FixtureRequest) -> Path:
-    """Creates setup.cfg with the content given by indirect parametrization in temporary directory."""
+    """Create setup.cfg with the content given by indirect parametrization in temporary directory."""
     path = ch_tmp_path / "setup.cfg"
     path.write_text(request.param, encoding="utf-8")
     return path
@@ -57,7 +57,7 @@ def setup_cfg(ch_tmp_path: Path, request: pytest.FixtureRequest) -> Path:
 
 @pytest.fixture
 def ch_tmp_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """Changes directory to temporary directory."""
+    """Change directory to temporary directory."""
     monkeypatch.chdir(tmp_path)
     return tmp_path
 
@@ -65,7 +65,7 @@ def ch_tmp_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 @pytest.fixture
 # Reason: Using fixture. pylint: disable-next=redefined-outer-name
 def configured_tmp_path(ch_tmp_path: Path, resource_path_root: Path, files: list[str]) -> Path:
-    """Prepares pyproject.toml in temporary directory."""
+    """Prepare pyproject.toml in temporary directory."""
     shutil.copy(resource_path_root / files[0], ch_tmp_path / "pyproject.toml")
     return ch_tmp_path
 

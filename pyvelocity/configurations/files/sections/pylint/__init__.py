@@ -75,7 +75,7 @@ class PyProjectTomlPylintFactory:
         node: str,
         tool: dict[str, dict[str, Any] | None],
     ) -> Pylint | None:
-        """Creates node of Pylint."""
+        """Create node of Pylint."""
         config = tool.get(Pylint.NAME)
         if not config:
             return None

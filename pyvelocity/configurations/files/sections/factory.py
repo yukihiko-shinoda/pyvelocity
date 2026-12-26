@@ -66,7 +66,7 @@ class PyProjectTomlSectionFactory:
         class_configuration: type[TypeVarSection],
         tool: dict[str, dict[str, Any] | None],
     ) -> TypeVarSection | None:
-        """Creates Section instance for PyProjectToml."""
+        """Create Section instance for PyProjectToml."""
         config = tool.get(class_configuration.NAME)
         if config is None:
             return None

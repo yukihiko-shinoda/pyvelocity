@@ -72,9 +72,10 @@ class ConfigurationFileParameter(Generic[T]):
 
 
 def is_not_none_value(instance: ConfigurationFileParameter[T | None]) -> TypeGuard[ConfigurationFileParameter[T]]:
-    """This function can't be implemented as instance method.
+    """Return whether the parameter has a value, narrowing its type to exclude None.
 
-    Since TypeGuard does not narrow types of self or cls implicit arguments.
+    This function can't be implemented as instance method, since TypeGuard does not narrow types of self or cls
+    implicit arguments.
 
     see:
     - Type narrowing - mypy 0.980+dev.c2949e969ffcba848595d0851a9193fe1bc3e0a1.dirty documentation
