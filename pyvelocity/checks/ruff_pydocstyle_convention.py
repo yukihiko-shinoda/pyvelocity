@@ -4,11 +4,10 @@
 
 from __future__ import annotations
 
-from pyvelocity.checks import Check
-from pyvelocity.checks import Result
+from pyvelocity.checks import AdviceCheck
 
 
-class RuffPydocstyleConvention(Check):
+class RuffPydocstyleConvention(AdviceCheck):
     """Check that Ruff checks docstrings by a convention, which keeps docstring style uniform.
 
     Without a convention, Ruff runs pydocstyle rules of different docstring styles together. The check leaves which
@@ -17,12 +16,11 @@ class RuffPydocstyleConvention(Check):
 
     ID = "ruff-pydocstyle-convention"
 
-    def execute(self) -> Result:
+    def build_message(self) -> str:
         ruff = self.configurations.ruff
         if not ruff.is_configured or not ruff.lint.lacks_convention():
-            return Result(self.ID, is_ok=True, message="")
-        message = (
+            return ""
+        return (
             "Ruff pydocstyle checks docstrings without a convention. "
             'Set convention in [tool.ruff.lint.pydocstyle], e.g. convention = "google"'
         )
-        return Result(self.ID, is_ok=False, message=message)

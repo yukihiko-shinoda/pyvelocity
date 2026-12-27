@@ -9,8 +9,7 @@ from collections import Counter
 from typing import TYPE_CHECKING
 from typing import Any
 
-from pyvelocity.checks import Check
-from pyvelocity.checks import Result
+from pyvelocity.checks import AdviceCheck
 from pyvelocity.configurations.files.sections import WhereToolDefault
 from pyvelocity.configurations.files.sections.flake8 import Flake8 as SectionFlake8
 from pyvelocity.configurations.tools.flake8 import Flake8 as ToolFlake8
@@ -149,12 +148,12 @@ class Flake8BugbearB950:
         return 'B950 in flake8-bugbear is not enabled. Enable it by adding "B9" to extend_select in [tool.flake8]'
 
 
-class LineLength(Check):
+class LineLength(AdviceCheck):
     """Check about line length."""
 
     ID = "line-length"
 
-    def execute(self) -> Result:
+    def build_message(self) -> str:
         ruff = self.configurations.ruff
         flake8 = self.configurations.flake8
         messages = [
@@ -164,8 +163,7 @@ class LineLength(Check):
             PycodestyleE501(ruff.NAME, "ignore in [tool.ruff.lint]", ruff.lint.rule_selection).build_message(),
             PycodestyleE501(flake8.NAME, "extend_ignore in [tool.flake8]", flake8.rule_selection).build_message(),
         ]
-        message = "\n".join(message for message in messages if message)
-        return Result(self.ID, not message, message)
+        return "\n".join(message for message in messages if message)
 
     def check_consistency(self) -> str:
         """Return the error message when line length settings are not consistent, otherwise an empty string."""

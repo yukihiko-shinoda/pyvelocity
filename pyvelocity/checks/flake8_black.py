@@ -6,11 +6,10 @@ from __future__ import annotations
 
 from typing import ClassVar
 
-from pyvelocity.checks import Check
-from pyvelocity.checks import Result
+from pyvelocity.checks import AdviceCheck
 
 
-class Flake8Black(Check):
+class Flake8Black(AdviceCheck):
     """Check that Flake8 doesn't report the code format of Black, which Ruff's formatter follows as well."""
 
     ID = "flake8-black"
@@ -21,17 +20,16 @@ class Flake8Black(Check):
     # its defaults.
     INCOMPATIBLE_CODES: ClassVar[tuple[str, ...]] = ("E203", "E701")
 
-    def execute(self) -> Result:
+    def build_message(self) -> str:
         conflicts = self.list_conflicts()
         if not conflicts:
-            return Result(self.ID, is_ok=True, message="")
+            return ""
         # Joined the same way as the ruff-external check, since B907 in flake8-bugbear reports quotes in an f-string.
         codes = '"' + '", "'.join(conflicts) + '"'
-        message = (
+        return (
             f"Flake8 reports code formatted by Black and Ruff. Ignore it by adding {codes} to extend_ignore "
             "in [tool.flake8]"
         )
-        return Result(self.ID, is_ok=False, message=message)
 
     def list_conflicts(self) -> list[str]:
         """List the enabled Flake8 rules that report the format of the formatter in use."""

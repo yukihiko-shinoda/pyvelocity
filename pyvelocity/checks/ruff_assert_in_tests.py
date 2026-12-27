@@ -4,21 +4,19 @@
 
 from __future__ import annotations
 
-from pyvelocity.checks import Check
-from pyvelocity.checks import Result
+from pyvelocity.checks import AdviceCheck
 
 
-class RuffAssertInTests(Check):
+class RuffAssertInTests(AdviceCheck):
     """Check that Ruff doesn't report `assert` in tests, which pytest is built on."""
 
     ID = "ruff-assert-in-tests"
 
-    def execute(self) -> Result:
+    def build_message(self) -> str:
         ruff = self.configurations.ruff
         if not ruff.is_configured or not ruff.lint.reports_assert_in_tests():
-            return Result(self.ID, is_ok=True, message="")
-        message = (
+            return ""
+        return (
             "Ruff S101 reports assert in tests. "
             'Ignore it by adding "tests/*" = ["S101"] to [tool.ruff.lint.per-file-ignores]'
         )
-        return Result(self.ID, is_ok=False, message=message)

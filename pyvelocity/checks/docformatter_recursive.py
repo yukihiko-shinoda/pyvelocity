@@ -4,21 +4,19 @@
 
 from __future__ import annotations
 
-from pyvelocity.checks import Check
-from pyvelocity.checks import Result
+from pyvelocity.checks import AdviceCheck
 
 
-class DocformatterRecursive(Check):
+class DocformatterRecursive(AdviceCheck):
     """Check that docformatter formats files in directories, instead of silently formatting nothing."""
 
     ID = "docformatter-recursive"
 
-    def execute(self) -> Result:
+    def build_message(self) -> str:
         docformatter = self.configurations.docformatter
         if not docformatter.is_configured or docformatter.is_recursive:
-            return Result(self.ID, is_ok=True, message="")
-        message = (
+            return ""
+        return (
             "docformatter silently formats nothing when a directory is given. "
             "Set recursive = true in [tool.docformatter]"
         )
-        return Result(self.ID, is_ok=False, message=message)
