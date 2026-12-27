@@ -10,13 +10,205 @@
 
 Automates task to check configurations about Python project to follow best practices to increase development velocity.
 
-## Attention
+## Advantage
 
-The development status of this package is Beta now. It may not be able to keep backward compatibility. Be careful to use, especially for CI.
+Each development tool validates only its own settings, so conflicting or missing settings stay unnoticed while the
+tools keep running. pyvelocity finds them by one command, and has the following all advantages:
 
-## Available Checks
+- Finds conflicts between tools
+- Finds missing settings
+- Tells how to fix each problem
+- Adapts to your project
 
-PyVelocity performs the following checks to ensure your Python project follows best practices:
+### Finds conflicts between tools
+
+pyvelocity compares the settings of different tools with each other, which no single tool does. For example, it
+reports the following conflicts:
+
+| Conflict | Damage |
+| --- | --- |
+| Flake8 enables E203, although Ruff formats code | Flake8 reports code that `ruff format` formatted |
+| Ruff enables RUF102 without `external` for Flake8 plugins | `ruff check --fix` removes `# noqa` comments that the plugins need |
+
+### Finds missing settings
+
+pyvelocity also reports settings whose absence costs you, even though the tool itself shows no warning. For example:
+
+| Missing setting | Damage |
+| --- | --- |
+| `recursive = true` for docformatter | `docformatter --in-place src` silently formats nothing |
+| `strict = true` for mypy | Functions without type hints pass unchecked |
+
+### Tells how to fix each problem
+
+Most messages name the setting to change and its section in `pyproject.toml`, so you can fix the problem without
+searching the documentation of each tool:
+
+```console
+docformatter silently formats nothing when a directory is given. Set recursive = true in [tool.docformatter]
+```
+
+### Adapts to your project
+
+Most checks of a tool apply only when `pyproject.toml` has its section, so you don't need to adopt every tool. When a
+check doesn't suit your project, you can [turn it off](#ignore-specific-check).
+
+## Quickstart
+
+### 1. Install
+
+Add pyvelocity to the development dependencies of your project:
+
+```console
+uv add --dev pyvelocity
+```
+
+Or install it by pip:
+
+```console
+pip install pyvelocity
+```
+
+### 2. Run command
+
+Run the following command in your project directory (where `pyproject.toml` exists):
+
+```console
+uv run pyvelocity
+```
+
+When you installed it by pip, run `pyvelocity` instead. It only reads files, and never changes your project.
+
+### 3. Fix the reported settings
+
+For example, when `pyproject.toml` has the following sections:
+
+```toml
+[tool.docformatter]
+wrap-summaries = 119
+
+[tool.black]
+line-length = 119
+```
+
+pyvelocity reports the following messages, among others, and exits with the status code 3:
+
+```console
+Ruff replaces isort, Black, autoflake, and pydocstyle. Migrate to Ruff, and remove: [tool.black]
+docformatter silently formats nothing when a directory is given. Set recursive = true in [tool.docformatter]
+docformatter undoes the docstring format of Black and Ruff. Set black = true in [tool.docformatter]
+Error: Looks there are some of improvements.
+```
+
+Once all checks pass, it displays the following message and exits with the status code 0:
+
+```console
+Looks high velocity! ⚡️ 🚄 ✨
+```
+
+**Note**: This package is Beta, and may not keep backward compatibility. A new version may also add checks, so updating
+it tells you new best practices. If you can't follow them right away, [ignore the checks](#ignore-specific-check) or
+keep the current version until you can.
+
+<!-- markdownlint-disable no-trailing-punctuation -->
+## How do I...
+<!-- markdownlint-enable no-trailing-punctuation -->
+
+### Ignore specific check?
+
+Add the ID of the check to `filter` in `pyproject.toml`. For example, to ignore the `line-length` and `typed` checks:
+
+```toml
+[tool.pyvelocity]
+filter = [
+  "line-length",
+  "typed"
+]
+```
+
+To find the ID, see [Check IDs](#check-ids).
+
+### Use it for a project not published to PyPI?
+
+Ignore the checks about publishing a package, so that only the checks about development remain:
+
+```toml
+[tool.pyvelocity]
+filter = [
+  "badges",
+  "classifiers",
+  "keywords",
+  "readme",
+  "typed",
+  "zip-safe-false"
+]
+```
+
+### Run it in CI?
+
+Run `pyvelocity` as a step, which fails when any check fails, since the status code is not 0. For example, in GitHub
+Actions with uv set up:
+
+```yaml
+- run: uv run pyvelocity
+```
+
+Since uv locks the version in `uv.lock`, new checks appear only when you update dependencies.
+
+### Use settings of Flake8 in `setup.cfg`?
+
+Move them to `[tool.flake8]` in `pyproject.toml`, since pyvelocity reads settings of tools only from there. Then
+install [Flake8-pyproject](https://pypi.org/project/Flake8-pyproject/), so that Flake8 reads them as well.
+
+## API
+
+### Command
+
+`pyvelocity` takes no arguments, and checks the project in the current directory. Its status code is either of the
+following:
+
+| Status code | Meaning |
+| --- | --- |
+| 0 | All checks passed |
+| 3 | Any check failed |
+
+### Configuration
+
+pyvelocity reads the following option from `[tool.pyvelocity]` in `pyproject.toml`:
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `filter` | List of strings | `[]` | IDs of the checks to ignore |
+
+### Check IDs
+
+| ID | What it ensures |
+| --- | --- |
+| [`line-length`](#line-length) | Line length settings are consistent, and only B950 of flake8-bugbear checks line length |
+| [`ruff-migration`](#ruff-migration) | isort, Black, autoflake, and pydocstyle are migrated to Ruff |
+| [`ruff-external`](#ruff-external) | Ruff keeps `# noqa` comments for Flake8 plugins |
+| [`ruff-complexity`](#ruff-complexity) | Ruff checks the complexity of functions |
+| [`ruff-pydocstyle-convention`](#ruff-pydocstyle-convention) | Ruff checks docstrings by a convention |
+| [`ruff-fixable-import-sorting`](#ruff-fixable-import-sorting) | `ruff check --fix` sorts imports |
+| [`docformatter-recursive`](#docformatter-recursive) | docformatter formats files in directories |
+| [`docformatter-black`](#docformatter-black) | docformatter is compatible with Black and Ruff |
+| [`flake8-black`](#flake8-black) | Flake8 is compatible with Black and Ruff |
+| [`ruff-force-single-line`](#ruff-force-single-line) | Ruff imports one name per line when H301 of hacking requires it |
+| [`flake8-import-sorting`](#flake8-import-sorting) | Flake8 leaves import sorting to Ruff |
+| [`ruff-assert-in-tests`](#ruff-assert-in-tests) | Ruff allows `assert` in tests |
+| [`bandit-assert-in-tests`](#bandit-assert-in-tests) | Bandit allows `assert` in tests |
+| [`mypy-strict`](#mypy-strict) | mypy runs in strict mode |
+| [`coverage-type-checking`](#coverage-type-checking) | coverage excludes `if TYPE_CHECKING:` blocks |
+| [`pytest-slow-marker`](#pytest-slow-marker) | The `slow` marker of pytest is registered |
+| [`using-py-project-toml`](#using-py-project-toml) | `pyproject.toml` exists |
+| [`legacy-setup-files`](#legacy-setup-files) | Neither `setup.py` nor `setup.cfg` exists |
+| [`classifiers`](#classifiers) | Python version classifiers match `requires-python` |
+| [`requires-python`](#requires-python) | `requires-python` supports the latest Python |
+| [`readme`](#readme) | `readme` is `"README.md"` |
+| [`keywords`](#keywords) | At least one keyword is defined |
+| [`badges`](#badges) | `README.md` has the recommended badges |
+| [`zip-safe-false`](#zip-safe-false) | `zip-safe = false` is set for setuptools |
+| [`typed`](#typed) | The package declares that it is typed |
 
 ### Core Configuration Checks
 
@@ -273,61 +465,6 @@ Ensures proper type hint configuration for typed packages:
 - Requires the `"Typing :: Typed"` classifier in project metadata
 
 This check helps ensure your package properly declares itself as typed for better IDE support and type checking.
-
-## Quickstart
-
-### 1. Install
-
-```console
-pip install pyvelocity
-```
-
-### 2. Run command
-
-Run the following command in your project directory (where `pyproject.toml` exists):
-
-```console
-pyvelocity
-```
-
-#### Expected Output
-
-**Success**: If all checks pass, you'll see:
-
-```console
-Looks high velocity! ⚡️ 🚄 ✨
-```
-
-**Issues Found**: If checks fail, PyVelocity will display specific error messages and exit with a non-zero status code, making it perfect for CI/CD integration.
-
-<!-- markdownlint-disable no-trailing-punctuation -->
-## How do I...
-<!-- markdownlint-enable no-trailing-punctuation -->
-
-### Ignore specific check?
-
-You can configure PyVelocity to ignore specific checks by adding them to the `filter` list in `pyproject.toml`. For example, to ignore the `line-length` and `typed` checks:
-
-```toml
-[tool.pyvelocity]
-filter = [
-  "line-length",
-  "typed"
-]
-```
-
-Available check IDs:
-
-- `line-length`
-- `using-py-project-toml`
-- `legacy-setup-files`
-- `classifiers`
-- `requires-python`
-- `readme`
-- `keywords`
-- `badges`
-- `zip-safe-false`
-- `typed`
 
 ## Credits
 
