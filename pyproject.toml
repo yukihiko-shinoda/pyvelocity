@@ -19,6 +19,8 @@ requires-python = ">=3.10"
 dependencies = [
   "click>=7.0",
   "packagediscovery>=0.2.0",
+  # Older versions accept invalid specifiers such as "3.10" as legacy ones.
+  "packaging>=22.0",
   # tomllib is in the standard library since Python 3.11.
   "tomli; python_version < '3.11'",
 ]

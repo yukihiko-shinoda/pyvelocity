@@ -4,9 +4,11 @@
 
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass
 from typing import ClassVar
+
+from packaging.specifiers import InvalidSpecifier
+from packaging.specifiers import SpecifierSet
 
 from pyvelocity.configurations.files.sections import ConfigurationFileParameter
 from pyvelocity.configurations.files.sections import Section
@@ -14,45 +16,37 @@ from pyvelocity.constants import LATEST_PYTHON_VERSION
 
 
 class RequiresPythonAnalyzer:
-    """Specification of `requires-python`, such as `>=3.10,<3.15`."""
+    """Specification of `requires-python`, such as `>=3.10,<3.15`.
 
-    VERSION: ClassVar[str] = r"(\d+)\.(\d+)"
+    A minor version is regarded as supported when the specification allows any of its micro versions, since classifiers
+    can't express micro versions. For example, both `<=3.12` and `>=3.12.1` support 3.12.
+    """
+
+    LATEST_PYTHON_2_MINOR: ClassVar[int] = 7
+    # Any number is enough as long as it is larger than the last micro version of every minor version.
+    MICRO_VERSIONS: ClassVar[range] = range(100)
 
     def __init__(self, value: str) -> None:
-        self.value = value.strip()
-        self.greater_equal = self.find_version(f">={self.VERSION}")
-        self.less_than = self.find_version(f"<{self.VERSION}")
-        self.compatible = self.find_version(f"~={self.VERSION}")
-        self.exact = self.find_version(f"^{self.VERSION}$")
+        self.specifiers = self.parse(value)
 
-    def find_version(self, pattern: str) -> tuple[int, int] | None:
-        match = re.search(pattern, self.value)
-        return (int(match[1]), int(match[2])) if match else None
+    @staticmethod
+    def parse(value: str) -> SpecifierSet | None:
+        try:
+            return SpecifierSet(value)
+        except InvalidSpecifier:
+            return None
 
     def supports(self, version: str) -> bool:
         """Return whether the specification allows the version, such as 3.10."""
-        major, minor = map(int, version.split("."))
-        if ">=" in self.value:
-            return self.is_in_range((major, minor))
-        return (major, minor) == (self.compatible if "~=" in self.value else self.exact)
-
-    def is_in_range(self, version: tuple[int, int]) -> bool:
-        if self.greater_equal is None or version < self.greater_equal:
+        if self.specifiers is None:
             return False
-        return self.less_than is None or version < self.less_than
+        return any(self.specifiers.contains(f"{version}.{micro}") for micro in self.MICRO_VERSIONS)
 
     def list_supported_versions(self) -> set[str]:
         """List the versions the specification allows, up to the latest one, or nothing when it can't be parsed."""
-        minimum = self.greater_equal or self.compatible or self.exact
-        if minimum is None:
-            return set()
-        latest_major, latest_minor = map(int, LATEST_PYTHON_VERSION.split("."))
-        versions = {
-            f"{major}.{minor}"
-            for major in range(minimum[0], latest_major + 1)
-            for minor in range(100)
-            if (major, minor) <= (latest_major, latest_minor)
-        }
+        latest_minor = int(LATEST_PYTHON_VERSION.split(".")[1])
+        versions = [f"2.{minor}" for minor in range(self.LATEST_PYTHON_2_MINOR + 1)]
+        versions += [f"3.{minor}" for minor in range(latest_minor + 1)]
         return {version for version in versions if self.supports(version)}
 
 
