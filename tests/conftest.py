@@ -119,6 +119,16 @@ def ruff_external_py_project_toml(ch_tmp_path: Path, request: pytest.FixtureRequ
     return _write_py_project_toml(ch_tmp_path, RUFF_EXTERNAL_SECTIONS, request.param)
 
 
+@pytest.fixture
+# Reason: Pylint reports requesting the ch_tmp_path fixture by its argument name as redefining it:
+# - redefined-outer-name / W0621 - Pylint documentation
+#   https://pylint.readthedocs.io/en/stable/user_guide/messages/warning/redefined-outer-name.html
+# pylint: disable-next=redefined-outer-name
+def sections_py_project_toml(ch_tmp_path: Path, request: pytest.FixtureRequest) -> Path:
+    """Write pyproject.toml of only the sections given by indirect parametrization."""
+    return _write_py_project_toml(ch_tmp_path, {}, request.param)
+
+
 def _write_py_project_toml(
     directory: Path,
     default_sections: Mapping[str, tuple[str, ...]],

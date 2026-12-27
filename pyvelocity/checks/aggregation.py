@@ -13,6 +13,7 @@ from pyvelocity.checks.legacy_setup_files import LegacySetupFiles
 from pyvelocity.checks.line_length import LineLength
 from pyvelocity.checks.readme import Readme
 from pyvelocity.checks.requires_python import RequiresPython
+from pyvelocity.checks.ruff_complexity import RuffComplexity
 from pyvelocity.checks.ruff_external import RuffExternal
 from pyvelocity.checks.typed import Typed
 from pyvelocity.checks.using_py_project_toml import UsingPyProjectToml
@@ -45,6 +46,7 @@ class Checks:
             LegacySetupFiles,
             LineLength,
             RuffExternal,
+            RuffComplexity,
             Readme,
             RequiresPython,
             Classifiers,
