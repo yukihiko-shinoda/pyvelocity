@@ -1,3 +1,5 @@
+# E2E: Settings of a real project that uses every supported tool, which every check about them reports.
+# When adding a check about a tool, add the setting that it reports here.
 [build-system]
 requires = ["setuptools"]
 build-backend = "setuptools.build_meta"
@@ -49,37 +51,47 @@ packages = ["pyvelocity"]
 [tool.setuptools.package-data]
 "*" = ["py.typed"]
 
+[tool.bandit]
+
+[tool.coverage.report]
+exclude_lines = ["pragma: no cover"]
+
 [tool.docformatter]
-recursive = true
-black = true
 wrap-descriptions = 119
 wrap-summaries = 118
 
+[tool.flake8]
+max_line_length = 100
+
 [tool.isort]
-# @see https://github.com/timothycrosley/isort/issues/694#issuecomment-581246882
-multi_line_output = 3
-include_trailing_comma = true
-force_grid_wrap = 0
-use_parentheses = true
 line_length = 119
 
-# @see https://black.readthedocs.io/en/stable/pyproject_toml.html#configuration-format
 [tool.black]
 line-length = 119
 
-[tool.pylint.basic]
-docstring-min-length = "7"
+[tool.autoflake]
+in-place = true
+
+[tool.mypy]
+python_version = "3.10"
+
+[tool.pydocstyle]
+convention = "google"
 
 [tool.pylint.format]
 max-line-length = 119
 
-[tool.pylint.options]
-# Since this rule against single responsibility principle.
-# @see https://stackoverflow.com/questions/28722314/why-does-pylint-want-2-public-methods-per-class/40258006#40258006
-min-public-methods = "1"
+[tool.pytest.ini_options]
+log_cli = true
 
 [tool.ruff]
 line-length = 118
 
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = ["C90"]
+unfixable = ["I"]
+
 [tool.pyvelocity]
+# The typed check needs package directories, which the tests using this file don't create.
 filter = ["typed"]

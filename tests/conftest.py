@@ -27,16 +27,23 @@ if TYPE_CHECKING:
     from pyvelocity.configurations.files.sections.setuptools import Setuptools
 
 
+def _copy_project_files(resource_path_root: Path, files: list[str], directory: Path) -> None:
+    """Copy the resources as pyproject.toml and, when the second one is given, README.md."""
+    # The README.md is optional, so the lengths may differ.
+    for file, name in zip(files, ("pyproject.toml", "README.md"), strict=False):
+        shutil.copy(resource_path_root / file, directory / name)
+
+
 @pytest.fixture
 def configured_cli_runner(
     tmp_path: Path,
     resource_path_root: Path,
     files: list[str],
 ) -> Generator[CliRunner, None, None]:
-    """Prepare CLI runner with pyproject.toml in temporary directory."""
+    """Prepare CLI runner with pyproject.toml, and README.md if given, in temporary directory."""
     runner = CliRunner()
     with runner.isolated_filesystem(temp_dir=tmp_path) as temp_dir:
-        shutil.copy(resource_path_root / files[0], Path(temp_dir) / "pyproject.toml")
+        _copy_project_files(resource_path_root, files, Path(temp_dir))
         yield runner
 
 
@@ -67,8 +74,8 @@ def ch_tmp_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 @pytest.fixture
 # Reason: Using fixture. pylint: disable-next=redefined-outer-name
 def configured_tmp_path(ch_tmp_path: Path, resource_path_root: Path, files: list[str]) -> Path:
-    """Prepare pyproject.toml in temporary directory."""
-    shutil.copy(resource_path_root / files[0], ch_tmp_path / "pyproject.toml")
+    """Prepare pyproject.toml, and README.md if given, in temporary directory."""
+    _copy_project_files(resource_path_root, files, ch_tmp_path)
     return ch_tmp_path
 
 
@@ -167,12 +174,6 @@ def configuration_files() -> ConfigurationFiles:
 def configurations(configuration_files: ConfigurationFiles) -> Configurations:
     """Fixture providing a Configurations instance."""
     return Configurations(configuration_files)
-
-
-@pytest.fixture
-def successful_result() -> Result:
-    """Fixture providing a successful Result for testing."""
-    return Result("test", is_ok=True, message="")
 
 
 @pytest.fixture

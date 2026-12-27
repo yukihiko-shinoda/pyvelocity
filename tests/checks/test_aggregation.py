@@ -10,6 +10,7 @@ from pyvelocity.checks.aggregation import Checks
 from pyvelocity.checks.aggregation import Results
 from pyvelocity.configurations.aggregation import Configurations
 from pyvelocity.configurations.files.aggregation import ConfigurationFiles
+from tests.expected_messages import MESSAGE_ERROR
 
 
 class TestChecks:
@@ -20,35 +21,10 @@ class TestChecks:
     @pytest.mark.parametrize(
         ("files", "expect_message", "expect_is_ok"),
         [
-            (["pyproject_success.toml"], "README.md file not found", False),
+            (["pyproject_success.toml", "README_success.md"], "", True),
             (
                 ["pyproject_error.toml"],
-                (
-                    "Line length are not consistent.\n"
-                    "\tMost common = 119\n"
-                    "\tpyproject.toml tool.docformatter wrap-summaries = 118\n"
-                    "\tFlake8 tool default max-line-length = 79 (B950 in flake8-bugbear allows up to: 86)\n"
-                    "\tpyproject.toml tool.ruff line-length = 118\n"
-                    "B950 in flake8-bugbear is not enabled. "
-                    'Enable it by adding "B9" to extend_select in [tool.flake8]\n'
-                    "Pylint line-too-long is enabled although B950 in flake8-bugbear checks line length. "
-                    'Disable it by adding "line-too-long" to disable in [tool.pylint]\n'
-                    "Flake8 E501 is enabled although B950 in flake8-bugbear checks line length. "
-                    'Disable it by adding "E501" to extend_ignore in [tool.flake8]\n'
-                    "Ruff replaces isort, Black, autoflake, and pydocstyle. "
-                    "Migrate to Ruff, and remove: [tool.isort], [tool.black]\n"
-                    'Ruff C901 in mccabe is not enabled. Enable it by adding "C90" to extend-select '
-                    "in [tool.ruff.lint], "
-                    "and set max-complexity in [tool.ruff.lint.mccabe] if needed\n"
-                    "Python version classifiers don't match requires-python '>=3.5': missing classifiers: "
-                    "Programming Language :: Python :: 3.10, "
-                    "Programming Language :: Python :: 3.11, "
-                    "Programming Language :: Python :: 3.12, "
-                    "Programming Language :: Python :: 3.13, "
-                    "Programming Language :: Python :: 3.14, "
-                    "Programming Language :: Python :: 3.15\n"
-                    "README.md file not found"
-                ),
+                MESSAGE_ERROR,
                 False,
             ),
         ],

@@ -1,3 +1,5 @@
+# E2E: Settings of a real project that uses every supported tool, which pass every check about them.
+# When adding a check about a tool, add the setting that passes it here.
 [build-system]
 requires = ["setuptools"]
 build-backend = "setuptools.build_meta"
@@ -55,25 +57,53 @@ packages = ["pyvelocity"]
 [tool.setuptools.package-data]
 "*" = ["py.typed"]
 
+[tool.bandit.assert_used]
+skips = ["tests/*"]
+
+[tool.coverage.report]
+exclude_also = ["raise NotImplementedError"]
+
 [tool.docformatter]
 recursive = true
 black = true
 wrap-descriptions = 119
 wrap-summaries = 119
 
+[tool.flake8]
+# B950 allows lines up to 10% longer than this, which is 119.
+max_line_length = 109
+extend_select = ["B9"]
+extend_ignore = ["E203", "E501", "E701", "H306"]
+
+[tool.mypy]
+strict = true
+
+[tool.pylint]
+disable = ["line-too-long"]
+
 [tool.pylint.basic]
 docstring-min-length = "7"
 
-[tool.pylint.format]
-max-line-length = 119
+[tool.pytest.ini_options]
+markers = ["slow: marks tests as slow"]
 
-[tool.pylint.options]
-# Since this rule against single responsibility principle.
-# @see https://stackoverflow.com/questions/28722314/why-does-pylint-want-2-public-methods-per-class/40258006#40258006
-min-public-methods = "1"
+[tool.ruff]
+line-length = 119
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = ["E501"]
+external = ["B043", "B901", "B903", "B909", "B950", "DUO", "H"]
+
+[tool.ruff.lint.isort]
+force-single-line = true
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
 
 [tool.pyvelocity]
-filter = [
-  "line-length",
-  "typed"
-]
+# The typed check needs package directories, which the tests using this file don't create.
+filter = ["typed"]
