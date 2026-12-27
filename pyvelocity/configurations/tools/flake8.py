@@ -21,6 +21,8 @@ class Flake8(Tool):
     """Flake8 configurations."""
 
     NAME = "Flake8"
+    # flake8-bugbear tells its opinionated warnings by this prefix.
+    PREFIX_OPINIONATED = "B9"
 
     def __init__(self, configuration_files: ConfigurationFiles) -> None:
         self.max_line_length = ConfigurationFileParameter(
@@ -44,6 +46,11 @@ class Flake8(Tool):
             self.max_line_length = section_flake8.max_line_length
         self.explicit_select = section_flake8.explicit_select()
         self.rule_selection = section_flake8.rule_selection()
+
+    def reports(self, code: str) -> bool:
+        """Return whether Flake8 reports the code, which needs opting in when it is an opinionated B9 warning."""
+        is_selected = self.selects_opinionated(code) if code.startswith(self.PREFIX_OPINIONATED) else True
+        return is_selected and self.rule_selection.is_enabled(code)
 
     def selects_opinionated(self, code: str) -> bool:
         # flake8-bugbear emits its opinionated B9 warnings only when `select` or `extend_select` names a prefix of
