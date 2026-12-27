@@ -101,7 +101,7 @@ def line_length_py_project_toml(ch_tmp_path: Path, request: pytest.FixtureReques
 RUFF_EXTERNAL_SECTIONS: Mapping[str, tuple[str, ...]] = MappingProxyType(
     {
         "tool.flake8": ('extend_select = ["B9"]',),
-        "tool.ruff.lint": ('select = ["ALL"]', 'external = ["B950", "DUO", "H"]'),
+        "tool.ruff.lint": ('select = ["ALL"]', 'external = ["B043", "B901", "B903", "B909", "B950", "DUO", "H"]'),
     },
 )
 

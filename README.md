@@ -44,19 +44,27 @@ This check expects flake8-bugbear's B950 to check line length, so it also report
 
 #### `ruff-external`
 
-Ensures that Ruff keeps the `# noqa` comments for rules that only Flake8 plugins check. Ruff's RUF100 reports such
-comments as unused and its fix removes them, unless their codes are listed in `external` in `[tool.ruff.lint]`.
+Ensures that Ruff keeps the `# noqa` comments for rules that only Flake8 plugins check. Ruff removes such comments
+by the fixes of the following rules, unless their codes are listed in `external` in `[tool.ruff.lint]`:
 
-This check applies only when both of the following are true:
+| Rule | Comments it removes |
+| --- | --- |
+| RUF100 | `# noqa` of rules that Ruff implements only in preview, unless Ruff runs them with `preview = true` |
+| RUF102 | `# noqa` of rules that Ruff doesn't implement |
 
-- RUF100 is enabled in Ruff (e.g. `select = ["ALL"]` or `extend-select = ["RUF100"]` in `[tool.ruff.lint]`)
-- `pyproject.toml` has a `[tool.flake8]` section
+This check applies only when `pyproject.toml` has a `[tool.flake8]` section. Then it reports each of the following
+all codes missing from `external`, when Flake8 doesn't ignore it and the rule above for it is enabled in Ruff (e.g. by
+`select = ["ALL"]`):
 
-Then it reports each of the following all codes missing from `external`, unless Flake8 ignores it:
+| Code | Plugin | Ruff's rule removing it | Note |
+| --- | --- | --- | --- |
+| `B043` | flake8-bugbear | RUF100 | |
+| `B901`, `B903`, `B909` | flake8-bugbear | RUF100 | Only when B9 is enabled by `select` or `extend_select` in `[tool.flake8]` |
+| `B950` | flake8-bugbear | RUF102 | Only when B9 is enabled by `select` or `extend_select` in `[tool.flake8]` |
+| `DUO` | dlint | RUF102 | |
+| `H` | Openstack/hacking | RUF102 | |
 
-- `B950` (flake8-bugbear), when B950 is enabled by `select` or `extend_select` in `[tool.flake8]`
-- `H` (Openstack/hacking)
-- `DUO` (dlint)
+Which rules are in preview follows Ruff 0.17.8.
 
 #### `using-py-project-toml`
 

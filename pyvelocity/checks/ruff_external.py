@@ -4,25 +4,67 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
 from typing import ClassVar
 
 from pyvelocity.checks import Check
 from pyvelocity.checks import Result
 from pyvelocity.configurations.files.sections.rule_codes import RuleSelection
 
+if TYPE_CHECKING:
+    from pyvelocity.configurations.tools.flake8 import Flake8
+    from pyvelocity.configurations.tools.ruff import Ruff
+
+
+@dataclass(frozen=True)
+class PluginCode:
+    """Rule code of a Flake8 plugin that Ruff doesn't run by default.
+
+    Ruff reports a `# noqa` comment of such a code with RUF102 as unknown when Ruff doesn't implement the rule, or with
+    RUF100 as unused when Ruff implements it only in preview, and their fixes remove the comment.
+    """
+
+    UNUSED_NOQA: ClassVar[str] = "RUF100"
+    UNKNOWN_RULE_IN_NOQA: ClassVar[str] = "RUF102"
+
+    code: str
+    # Whether the rule is one of the opinionated B9 warnings of flake8-bugbear, which are opt-in.
+    is_opinionated: bool
+    is_preview_in_ruff: bool
+
+    def is_used_by(self, flake8: Flake8) -> bool:
+        is_selected = flake8.selects_opinionated(self.code) if self.is_opinionated else True
+        return is_selected and flake8.rule_selection.is_enabled(self.code)
+
+    def is_removed_by(self, ruff: Ruff) -> bool:
+        if not self.is_preview_in_ruff:
+            return ruff.rule_selection.is_enabled(self.UNKNOWN_RULE_IN_NOQA)
+        # Ruff uses the comment itself once it runs the rule in preview.
+        runs_rule = ruff.preview and ruff.rule_selection.is_enabled(self.code)
+        return not runs_rule and ruff.rule_selection.is_enabled(self.UNUSED_NOQA)
+
 
 class RuffExternal(Check):
     """Check that Ruff keeps `# noqa` comments for the rules only Flake8 plugins check.
 
-    RUF100 in Ruff reports `# noqa` comments of rule codes Ruff doesn't support as unused, and its fix removes them,
-    unless the codes are listed in `lint.external`.
+    Ruff removes `# noqa` comments of rule codes it doesn't run, unless the codes are listed in `lint.external`.
     """
 
     ID = "ruff-external"
-    UNUSED_NOQA: ClassVar[str] = "RUF100"
-    # B950 in flake8-bugbear, Openstack/hacking, and dlint, none of which Ruff implements.
-    CODE_B950: ClassVar[str] = "B950"
-    PLUGIN_CODES_ENABLED_BY_DEFAULT: ClassVar[tuple[str, ...]] = ("H", "DUO")
+    # Which rules are in preview follows Ruff 0.17.8, so update them when Ruff stabilizes or adds any.
+    PLUGIN_CODES: ClassVar[tuple[PluginCode, ...]] = (
+        # flake8-bugbear
+        PluginCode("B043", is_opinionated=False, is_preview_in_ruff=True),
+        PluginCode("B901", is_opinionated=True, is_preview_in_ruff=True),
+        PluginCode("B903", is_opinionated=True, is_preview_in_ruff=True),
+        PluginCode("B909", is_opinionated=True, is_preview_in_ruff=True),
+        PluginCode("B950", is_opinionated=True, is_preview_in_ruff=False),
+        # dlint
+        PluginCode("DUO", is_opinionated=False, is_preview_in_ruff=False),
+        # Openstack/hacking
+        PluginCode("H", is_opinionated=False, is_preview_in_ruff=False),
+    )
 
     def execute(self) -> Result:
         missing = [code for code in self.list_plugin_codes() if not self.is_external(code)]
@@ -32,20 +74,20 @@ class RuffExternal(Check):
         # would quote with single quotes unlike the other messages.
         codes = '"' + '", "'.join(missing) + '"'
         message = (
-            'Ruff RUF100 removes "# noqa" comments for Flake8 plugins as unused. '
+            'Ruff removes "# noqa" comments for Flake8 plugins as unused (RUF100) or unknown (RUF102). '
             f"Keep them by adding {codes} to external in [tool.ruff.lint]"
         )
         return Result(self.ID, is_ok=False, message=message)
 
     def list_plugin_codes(self) -> list[str]:
-        """List the codes of Flake8 plugins in use, or nothing when RUF100 can't remove their `# noqa` comments."""
+        """List the codes of Flake8 plugins in use whose `# noqa` comments Ruff removes."""
         flake8 = self.configurations.flake8
-        if not flake8.is_configured or not self.configurations.ruff.rule_selection.is_enabled(self.UNUSED_NOQA):
+        if not flake8.is_configured:
             return []
-        # B9 in flake8-bugbear is opt-in, while the other plugins check every installed project by default.
-        codes = [self.CODE_B950] if flake8.selects_b950 else []
-        codes += self.PLUGIN_CODES_ENABLED_BY_DEFAULT
-        return [code for code in codes if flake8.rule_selection.is_enabled(code)]
+        ruff = self.configurations.ruff
+        return [
+            plugin.code for plugin in self.PLUGIN_CODES if plugin.is_used_by(flake8) and plugin.is_removed_by(ruff)
+        ]
 
     def is_external(self, code: str) -> bool:
         # lint.external lists code prefixes, the same as lint.select.

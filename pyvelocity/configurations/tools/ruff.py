@@ -30,13 +30,16 @@ class Ruff(Tool):
         )
         self.rule_selection = RuleSelection(ruff.Ruff.DEFAULT_SELECT, [])
         self.external: list[str] = []
+        self.preview = False
         if configuration_files.py_project_toml:
             self.overwrite(configuration_files.py_project_toml.ruff)
 
     def overwrite(self, section_ruff: ruff.Ruff | None) -> None:
+        """Overwrite the defaults by the section."""
         if not section_ruff:
             return
         if is_not_none_value(section_ruff.line_length):
             self.line_length = section_ruff.line_length
         self.rule_selection = section_ruff.rule_selection()
         self.external = section_ruff.external()
+        self.preview = section_ruff.preview()
