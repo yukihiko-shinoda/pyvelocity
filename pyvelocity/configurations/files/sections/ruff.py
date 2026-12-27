@@ -10,6 +10,7 @@ from typing import ClassVar
 
 from pyvelocity.configurations.files.sections import ConfigurationFileParameter
 from pyvelocity.configurations.files.sections import Section
+from pyvelocity.configurations.files.sections.ruff_default_rules import RUFF_DEFAULT_RULES
 from pyvelocity.configurations.files.sections.rule_codes import RuleOptions
 from pyvelocity.configurations.files.sections.rule_codes import RuleSelection
 from pyvelocity.configurations.files.sections.rule_codes import split_codes
@@ -39,8 +40,7 @@ class Ruff(Section):
         "external",
         "preview",
     ]
-    # Ruff's default selection, which doesn't include E501.
-    DEFAULT_SELECT: ClassVar[tuple[str, ...]] = ("E4", "E7", "E9", "F")
+    DEFAULT_SELECT: ClassVar[tuple[str, ...]] = RUFF_DEFAULT_RULES
     line_length: ConfigurationFileParameter[int | None]
     _lint: ConfigurationFileParameter[dict[str, Any] | None]
     _select: ConfigurationFileParameter[object]

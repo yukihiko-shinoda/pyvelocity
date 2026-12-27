@@ -54,7 +54,7 @@ by the fixes of the following rules, unless their codes are listed in `external`
 
 This check applies only when `pyproject.toml` has a `[tool.flake8]` section. Then it reports each of the following
 all codes missing from `external`, when Flake8 doesn't ignore it and the rule above for it is enabled in Ruff (e.g. by
-`select = ["ALL"]`):
+`select = ["ALL"]`; Ruff enables RUF100 by default, but not RUF102):
 
 | Code | Plugin | Ruff's rule removing it | Note |
 | --- | --- | --- | --- |
@@ -64,7 +64,7 @@ all codes missing from `external`, when Flake8 doesn't ignore it and the rule ab
 | `DUO` | dlint | RUF102 | |
 | `H` | Openstack/hacking | RUF102 | |
 
-Which rules are in preview follows Ruff 0.17.8.
+Which rules are in preview, and which rules Ruff enables by default, follow Ruff 0.17.8.
 
 #### `using-py-project-toml`
 
