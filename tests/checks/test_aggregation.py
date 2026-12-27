@@ -48,17 +48,6 @@ class TestChecks:
         results = Results(list(Checks(configuration_files, configurations).execute()))
         assert results.message == (
             "It's recommended to use pyproject.toml to gather settings for project.\n"
-            "Line length are not consistent.\n"
-            "\tMost common = 72\n"
-            "\tdocformatter tool default wrap summaries = 79\n"
-            "\tFlake8 tool default max-line-length = 79 (B950 in flake8-bugbear allows up to: 86)\n"
-            "\tPylint tool default max-line-length = 100\n"
-            "\tRuff tool default line-length = 88\n"
-            'B950 in flake8-bugbear is not enabled. Enable it by adding "B9" to extend_select in [tool.flake8]\n'
-            "Pylint line-too-long is enabled although B950 in flake8-bugbear checks line length. "
-            'Disable it by adding "line-too-long" to disable in [tool.pylint]\n'
-            "Flake8 E501 is enabled although B950 in flake8-bugbear checks line length. "
-            'Disable it by adding "E501" to extend_ignore in [tool.flake8]\n'
             "pyproject.toml is required for readme check\n"
             "pyproject.toml is required for requires-python check\n"
             "pyproject.toml is required for classifiers check\n"

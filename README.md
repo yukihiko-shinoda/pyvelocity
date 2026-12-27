@@ -214,7 +214,8 @@ pyvelocity reads the following option from `[tool.pyvelocity]` in `pyproject.tom
 
 #### `line-length`
 
-Ensures consistent line length settings across all Python development tools:
+Ensures consistent line length settings across the following all tools. It compares only the tools whose sections are in
+`pyproject.toml`:
 
 - **docformatter**: `wrap-descriptions` and `wrap-summaries`
 - **flake8**: `max-line-length`
@@ -222,15 +223,18 @@ Ensures consistent line length settings across all Python development tools:
 - **Pylint**: `format.max-line-length`
   - Skipped when `line-too-long` is disabled in `[tool.pylint]` (e.g. when flake8-bugbear's B950 checks line length instead)
 
-This check expects flake8-bugbear's B950 to check line length, so it also reports any of the following settings:
+When `pyproject.toml` has a `[tool.flake8]` section, this check expects flake8-bugbear's B950 to check line length, so
+it also reports any of the following settings:
 
 - B950 is not enabled by `select` or `extend_select` in `[tool.flake8]` (e.g. `extend_select = ["B9"]`)
 - `line-too-long` is not disabled in `[tool.pylint]`, which duplicates B950
-- `format.max-line-length` is set although `line-too-long` is disabled, which leaves it unused
 - Ruff checks E501, which duplicates B950 (Ruff's default selection doesn't include E501, so this applies only when
   `select` or `extend-select` in `[tool.ruff.lint]` enables it, e.g. `select = ["ALL"]`, without `ignore = ["E501"]`)
 - Flake8 checks E501, which duplicates B950 (Flake8 checks E501 by default, so `extend_ignore = ["E501"]` in
   `[tool.flake8]` is needed)
+
+Regardless of Flake8, it reports `format.max-line-length` in `[tool.pylint]` when `line-too-long` is disabled, which
+leaves it unused.
 
 #### `ruff-migration`
 
@@ -409,7 +413,7 @@ Verifies that your project uses `pyproject.toml` for configuration instead of le
 
 Ensures that neither `setup.py` nor `setup.cfg` files are present in the project. These legacy configuration files should be replaced with `pyproject.toml` for modern Python packaging.
 
-pyvelocity reads tool settings only from `pyproject.toml`. When `setup.cfg` has a `[flake8]` section, the warning also suggests moving it to `[tool.flake8]` in `pyproject.toml` and installing [Flake8-pyproject](https://pypi.org/project/Flake8-pyproject/), since Flake8 itself doesn't read `pyproject.toml`. Otherwise, the `line-length` check would compare against Flake8's default `max-line-length` of 79 instead of your setting.
+pyvelocity reads tool settings only from `pyproject.toml`. When `setup.cfg` has a `[flake8]` section, the warning also suggests moving it to `[tool.flake8]` in `pyproject.toml` and installing [Flake8-pyproject](https://pypi.org/project/Flake8-pyproject/), since Flake8 itself doesn't read `pyproject.toml`. Otherwise, the checks about Flake8, such as `line-length`, can't see your settings.
 
 ### Project Metadata Checks
 

@@ -37,10 +37,12 @@ class Format(Tool):
 
 # Reason: Aggregation of Pylint sections. pylint: disable=too-few-public-methods
 class Pylint:
+    """Pylint configurations, aggregating those of each section."""
+
     def __init__(self, configuration_files: ConfigurationFiles) -> None:
         self.format = Format(configuration_files)
-        py_project_toml = configuration_files.py_project_toml
+        section = configuration_files.py_project_toml.pylint if configuration_files.py_project_toml else None
+        # Pylint is regarded as used only when pyproject.toml has its section.
+        self.is_configured = section is not None
         # Pylint ignores max-line-length when line-too-long is disabled, e.g. when B950 checks line length instead.
-        self.checks_line_length = not (
-            py_project_toml and py_project_toml.pylint and py_project_toml.pylint.disables_line_too_long()
-        )
+        self.checks_line_length = not (section and section.disables_line_too_long())
