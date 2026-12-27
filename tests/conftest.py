@@ -5,7 +5,6 @@
 from __future__ import annotations
 
 import shutil
-import tempfile
 from pathlib import Path
 from types import MappingProxyType
 from typing import TYPE_CHECKING
@@ -16,13 +15,10 @@ from click.testing import CliRunner
 from pyvelocity.configurations.aggregation import Configurations
 from pyvelocity.configurations.files import ConfigurationFile
 from pyvelocity.configurations.files.aggregation import ConfigurationFiles
-from pyvelocity.configurations.files.py_project_toml import PyProjectToml
 
 if TYPE_CHECKING:
     from collections.abc import Generator
     from collections.abc import Mapping
-
-    from pyvelocity.configurations.files.sections.setuptools import Setuptools
 
 
 def _copy_project_files(resource_path_root: Path, files: list[str], directory: Path) -> None:
@@ -33,16 +29,11 @@ def _copy_project_files(resource_path_root: Path, files: list[str], directory: P
 
 
 @pytest.fixture
-def configured_cli_runner(
-    tmp_path: Path,
-    resource_path_root: Path,
-    files: list[str],
-) -> Generator[CliRunner, None, None]:
+# Reason: Using fixture. pylint: disable-next=redefined-outer-name
+def configured_cli_runner(ch_tmp_path: Path, resource_path_root: Path, files: list[str]) -> CliRunner:
     """Prepare CLI runner with pyproject.toml, and README.md if given, in temporary directory."""
-    runner = CliRunner()
-    with runner.isolated_filesystem(temp_dir=tmp_path) as temp_dir:
-        _copy_project_files(resource_path_root, files, Path(temp_dir))
-        yield runner
+    _copy_project_files(resource_path_root, files, ch_tmp_path)
+    return CliRunner()
 
 
 @pytest.fixture
@@ -149,16 +140,14 @@ def _write_py_project_toml(
     return path
 
 
-def _create_temp_pyproject_toml(content: str) -> PyProjectToml:
-    """Create a temporary pyproject.toml file with the given content and return PyProjectToml object."""
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".toml", delete=False) as f:
-        f.write(content)
-        temp_path = Path(f.name)
-
-    try:
-        return PyProjectToml(temp_path)
-    finally:
-        temp_path.unlink()  # Clean up the temporary file
+@pytest.fixture
+# Reason: Using fixture. pylint: disable-next=redefined-outer-name
+def empty_files(ch_tmp_path: Path, request: pytest.FixtureRequest) -> None:
+    """Create empty files of the paths given by indirect parametrization, such as `package/__init__.py`."""
+    for name in request.param:
+        path = ch_tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.touch()
 
 
 @pytest.fixture
@@ -172,28 +161,6 @@ def configuration_files() -> ConfigurationFiles:
 def configurations(configuration_files: ConfigurationFiles) -> Configurations:
     """Fixture providing a Configurations instance."""
     return Configurations(configuration_files)
-
-
-@pytest.fixture
-def mock_setuptools() -> Setuptools:
-    """Fixture providing a real Setuptools object for testing."""
-    # Create a temporary pyproject.toml with setuptools configuration
-    content = """[tool.setuptools]
-zip-safe = "false"
-package-data = {"*" = ["py.typed"]}
-"""
-    pyproject_toml = _create_temp_pyproject_toml(content)
-    setuptools = pyproject_toml.setuptools
-
-    # Ensure setuptools is not None (it should never be with valid config)
-    if setuptools is None:
-        msg = "Failed to create setuptools configuration"
-        raise RuntimeError(msg)
-
-    # Add packages attribute for typed check compatibility
-    setuptools.packages = ["testpackage"]  # type: ignore[attr-defined]
-
-    return setuptools
 
 
 @pytest.fixture
