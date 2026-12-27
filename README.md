@@ -81,6 +81,13 @@ of different docstring styles together. This check applies only when `pyproject.
 Ruff enables any pydocstyle rule that a convention would disable (e.g. by `select = ["ALL"]`), and leaves which
 convention to use to the project. Which rules a convention disables follows Ruff 0.17.8.
 
+#### `ruff-fixable-import-sorting`
+
+Ensures that `ruff check --fix` sorts imports (I001) when Ruff reports unsorted ones, which removes manual import
+reordering. Ruff fixes every rule by default, so this check reports only when `fixable` in `[tool.ruff.lint]` leaves
+out `"I"` or `unfixable` contains it. This check applies only when `pyproject.toml` has a `[tool.ruff]` section and
+Ruff enables I001, as it does by default.
+
 #### `using-py-project-toml`
 
 Verifies that your project uses `pyproject.toml` for configuration instead of legacy files.

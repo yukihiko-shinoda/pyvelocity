@@ -15,6 +15,7 @@ from pyvelocity.checks.readme import Readme
 from pyvelocity.checks.requires_python import RequiresPython
 from pyvelocity.checks.ruff_complexity import RuffComplexity
 from pyvelocity.checks.ruff_external import RuffExternal
+from pyvelocity.checks.ruff_fixable_import_sorting import RuffFixableImportSorting
 from pyvelocity.checks.ruff_pydocstyle_convention import RuffPydocstyleConvention
 from pyvelocity.checks.typed import Typed
 from pyvelocity.checks.using_py_project_toml import UsingPyProjectToml
@@ -49,6 +50,7 @@ class Checks:
             RuffExternal,
             RuffComplexity,
             RuffPydocstyleConvention,
+            RuffFixableImportSorting,
             Readme,
             RequiresPython,
             Classifiers,
