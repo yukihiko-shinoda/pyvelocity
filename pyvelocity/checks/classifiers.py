@@ -58,7 +58,7 @@ class Classifiers(Check):
                 message="requires-python field is missing in [project] section of pyproject.toml",
             )
 
-        supported_versions = project.get_requires_python_supported_versions(project)
+        supported_versions = RequiresPythonAnalyzer(requires_python_value).list_supported_versions()
         if not supported_versions:
             return Result(
                 self.ID,
@@ -84,8 +84,7 @@ class Classifiers(Check):
         return {
             version
             for version in classifier_versions
-            if tuple(map(int, version.split("."))) > latest
-            and analyzer.version_satisfies_requirement(version, requires_python)
+            if tuple(map(int, version.split("."))) > latest and analyzer.supports(version)
         }
 
     def _validate_version_consistency(
