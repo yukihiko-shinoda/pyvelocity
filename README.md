@@ -141,6 +141,55 @@ reports imports that Ruff sorted. Add `"H306"` to `extend_ignore` in `[tool.flak
 
 This check applies under the same conditions as `ruff-force-single-line`, with H306 instead of H301.
 
+#### `ruff-assert-in-tests`
+
+Ensures that Ruff doesn't report `assert` in tests by S101, since pytest is built on `assert`. Add the following to
+`pyproject.toml`:
+
+```toml
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+```
+
+This check applies only when `pyproject.toml` has a `[tool.ruff]` section and Ruff enables S101 (e.g. by
+`select = ["ALL"]`). It accepts any pattern containing `test` that matches files, such as `**/test_*.py`, and also
+passes when `exclude` or `extend-exclude` leaves out tests.
+
+#### `bandit-assert-in-tests`
+
+Ensures that Bandit doesn't report `assert` in tests by B101, for the same reason as `ruff-assert-in-tests`. Add the
+following to `pyproject.toml`:
+
+```toml
+[tool.bandit.assert_used]
+skips = ["tests/*"]
+```
+
+This check applies only when `pyproject.toml` has a `[tool.bandit]` section. It accepts any pattern containing `test`
+that matches paths of files, such as `*/test_*.py`, and also passes in any of the following cases:
+
+- `exclude_dirs` leaves out tests
+- `skips` in `[tool.bandit]` contains B101
+- `tests` in `[tool.bandit]`, which lists the checks to run, doesn't contain B101
+
+#### `mypy-strict`
+
+Ensures that `strict = true` is set in `[tool.mypy]`, which catches type bugs before the codebase grows. This check
+applies only when `pyproject.toml` has a `[tool.mypy]` section.
+
+#### `coverage-type-checking`
+
+Ensures that coverage excludes `if TYPE_CHECKING:` blocks, which never run. coverage excludes them by default since
+version 7.10.0, but `exclude_lines` in `[tool.coverage.report]` replaces the default. This check reports only when
+`exclude_lines` is set and neither it nor `exclude_also` matches `if TYPE_CHECKING:`. Use `exclude_also`, which keeps
+the default, instead of `exclude_lines`.
+
+#### `pytest-slow-marker`
+
+Ensures that the `slow` marker is registered in `markers` in `[tool.pytest.ini_options]` (or `[tool.pytest]`), such as
+`markers = ["slow: marks tests as slow"]`. Marking slow tests by it enables a fast test loop by
+`pytest -m "not slow"`. This check applies only when `pyproject.toml` has either of these sections.
+
 #### `using-py-project-toml`
 
 Verifies that your project uses `pyproject.toml` for configuration instead of legacy files.

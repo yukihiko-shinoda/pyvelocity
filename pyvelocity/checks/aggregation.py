@@ -7,7 +7,9 @@ from collections.abc import Generator
 from pyvelocity.checks import Check
 from pyvelocity.checks import Result
 from pyvelocity.checks.badges import Badges
+from pyvelocity.checks.bandit_assert_in_tests import BanditAssertInTests
 from pyvelocity.checks.classifiers import Classifiers
+from pyvelocity.checks.coverage_type_checking import CoverageTypeChecking
 from pyvelocity.checks.docformatter_black import DocformatterBlack
 from pyvelocity.checks.docformatter_recursive import DocformatterRecursive
 from pyvelocity.checks.flake8_black import Flake8Black
@@ -15,8 +17,11 @@ from pyvelocity.checks.flake8_import_sorting import Flake8ImportSorting
 from pyvelocity.checks.keywords import Keywords
 from pyvelocity.checks.legacy_setup_files import LegacySetupFiles
 from pyvelocity.checks.line_length import LineLength
+from pyvelocity.checks.mypy_strict import MypyStrict
+from pyvelocity.checks.pytest_slow_marker import PytestSlowMarker
 from pyvelocity.checks.readme import Readme
 from pyvelocity.checks.requires_python import RequiresPython
+from pyvelocity.checks.ruff_assert_in_tests import RuffAssertInTests
 from pyvelocity.checks.ruff_complexity import RuffComplexity
 from pyvelocity.checks.ruff_external import RuffExternal
 from pyvelocity.checks.ruff_fixable_import_sorting import RuffFixableImportSorting
@@ -61,6 +66,11 @@ class Checks:
             Flake8Black,
             RuffForceSingleLine,
             Flake8ImportSorting,
+            RuffAssertInTests,
+            BanditAssertInTests,
+            MypyStrict,
+            CoverageTypeChecking,
+            PytestSlowMarker,
             Readme,
             RequiresPython,
             Classifiers,
