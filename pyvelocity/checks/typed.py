@@ -113,7 +113,8 @@ class Typed(Check):
             if not package_list:
                 return False
             return self._validate_py_typed_files(package_list)
-        except (OSError, ImportError, RuntimeError):
+        # setuptools raises ValueError when it rejects pyproject.toml, such as [project] without version.
+        except (OSError, ImportError, RuntimeError, ValueError):
             # If package discovery fails, we can't validate
             return False
 
