@@ -11,6 +11,7 @@ from pyvelocity.configurations.tools.flake8 import Flake8
 from pyvelocity.configurations.tools.isort import Isort
 from pyvelocity.configurations.tools.mypy import Mypy
 from pyvelocity.configurations.tools.pylint import Pylint
+from pyvelocity.configurations.tools.pytest import Pytest
 from pyvelocity.configurations.tools.pyvelocity import Pyvelocity
 from pyvelocity.configurations.tools.ruff import Ruff
 
@@ -31,6 +32,7 @@ class Configurations:
         self.isort = Isort(configuration_files)
         self.mypy = Mypy(configuration_files)
         self.pylint = Pylint(configuration_files)
+        self.pytest = Pytest(configuration_files)
         self.pyvelocity = Pyvelocity(configuration_files)
         self.ruff = Ruff(configuration_files)
 

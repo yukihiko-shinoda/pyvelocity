@@ -16,6 +16,7 @@ from pyvelocity.configurations.files.sections.isort import Isort
 from pyvelocity.configurations.files.sections.mypy import Mypy
 from pyvelocity.configurations.files.sections.project import Project
 from pyvelocity.configurations.files.sections.pylint import PyProjectTomlPylintFactory
+from pyvelocity.configurations.files.sections.pytest import Pytest
 from pyvelocity.configurations.files.sections.pyvelocity import Pyvelocity
 from pyvelocity.configurations.files.sections.ruff import PyProjectTomlRuffFactory
 from pyvelocity.configurations.files.sections.setuptools import Setuptools
@@ -47,6 +48,7 @@ class PyProjectToml(ConfigurationFile):
         self.isort = PyProjectTomlSectionFactory.create(self, node_tool, Isort, tool)
         self.mypy = PyProjectTomlSectionFactory.create(self, node_tool, Mypy, tool)
         self.pylint = PyProjectTomlPylintFactory.create(self, node_tool, tool)
+        self.pytest = PyProjectTomlSectionFactory.create(self, node_tool, Pytest, tool)
         self.pyvelocity = PyProjectTomlSectionFactory.create(self, node_tool, Pyvelocity, tool)
         self.ruff = PyProjectTomlRuffFactory.create(self, node_tool, tool)
         self.setuptools = PyProjectTomlSectionFactory.create(self, node_tool, Setuptools, tool)

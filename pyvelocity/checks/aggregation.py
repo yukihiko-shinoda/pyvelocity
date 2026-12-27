@@ -18,6 +18,7 @@ from pyvelocity.checks.keywords import Keywords
 from pyvelocity.checks.legacy_setup_files import LegacySetupFiles
 from pyvelocity.checks.line_length import LineLength
 from pyvelocity.checks.mypy_strict import MypyStrict
+from pyvelocity.checks.pytest_slow_marker import PytestSlowMarker
 from pyvelocity.checks.readme import Readme
 from pyvelocity.checks.requires_python import RequiresPython
 from pyvelocity.checks.ruff_assert_in_tests import RuffAssertInTests
@@ -69,6 +70,7 @@ class Checks:
             BanditAssertInTests,
             MypyStrict,
             CoverageTypeChecking,
+            PytestSlowMarker,
             Readme,
             RequiresPython,
             Classifiers,

@@ -184,6 +184,12 @@ version 7.10.0, but `exclude_lines` in `[tool.coverage.report]` replaces the def
 `exclude_lines` is set and neither it nor `exclude_also` matches `if TYPE_CHECKING:`. Use `exclude_also`, which keeps
 the default, instead of `exclude_lines`.
 
+#### `pytest-slow-marker`
+
+Ensures that the `slow` marker is registered in `markers` in `[tool.pytest.ini_options]` (or `[tool.pytest]`), such as
+`markers = ["slow: marks tests as slow"]`. Marking slow tests by it enables a fast test loop by
+`pytest -m "not slow"`. This check applies only when `pyproject.toml` has either of these sections.
+
 #### `using-py-project-toml`
 
 Verifies that your project uses `pyproject.toml` for configuration instead of legacy files.
