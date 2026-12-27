@@ -77,7 +77,7 @@ class PyProjectTomlPylintFactory:
     ) -> Pylint | None:
         """Create node of Pylint."""
         config = tool.get(Pylint.NAME)
-        if not config:
+        if config is None:
             return None
         return Pylint(
             format=PyProjectTomlSectionFactory.create(py_project_toml, f"{node}.{Pylint.NAME}", Format, config),

@@ -5,14 +5,12 @@
 # Reason: Accept risk of using subprocess.
 from pathlib import Path
 from subprocess import run  # nosec B404
-from unittest.mock import patch
 
 import pytest
 from click.testing import CliRunner
 
 from pyvelocity import cli
-from pyvelocity.checks import Result
-from pyvelocity.checks.aggregation import Results
+from tests.expected_messages import MESSAGE_ERROR
 
 
 def test_echo_success() -> None:
@@ -53,38 +51,14 @@ def test_echo_success_in_subprocess(temp_setup_py: Path) -> None:
     ("files", "expect_exit_code", "expect_message"),
     [
         (
-            ["pyproject_success.toml"],
-            3,
-            ("README.md file not found\nError: Looks there are some of improvements.\n"),
+            ["pyproject_success.toml", "README_success.md"],
+            0,
+            "Looks high velocity! ⚡️ 🚄 ✨\n",
         ),
         (
             ["pyproject_error.toml"],
             3,
-            (
-                "Line length are not consistent.\n"
-                "\tMost common = 119\n"
-                "\tpyproject.toml tool.docformatter wrap-summaries = 118\n"
-                "\tFlake8 tool default max-line-length = 79 (B950 in flake8-bugbear allows up to: 86)\n"
-                "\tpyproject.toml tool.ruff line-length = 118\n"
-                'B950 in flake8-bugbear is not enabled. Enable it by adding "B9" to extend_select in [tool.flake8]\n'
-                "Pylint line-too-long is enabled although B950 in flake8-bugbear checks line length. "
-                'Disable it by adding "line-too-long" to disable in [tool.pylint]\n'
-                "Flake8 E501 is enabled although B950 in flake8-bugbear checks line length. "
-                'Disable it by adding "E501" to extend_ignore in [tool.flake8]\n'
-                "Ruff replaces isort, Black, autoflake, and pydocstyle. "
-                "Migrate to Ruff, and remove: [tool.isort], [tool.black]\n"
-                'Ruff C901 in mccabe is not enabled. Enable it by adding "C90" to extend-select in [tool.ruff.lint], '
-                "and set max-complexity in [tool.ruff.lint.mccabe] if needed\n"
-                "Python version classifiers don't match requires-python '>=3.5': missing classifiers: "
-                "Programming Language :: Python :: 3.10, "
-                "Programming Language :: Python :: 3.11, "
-                "Programming Language :: Python :: 3.12, "
-                "Programming Language :: Python :: 3.13, "
-                "Programming Language :: Python :: 3.14, "
-                "Programming Language :: Python :: 3.15\n"
-                "README.md file not found\n"
-                "Error: Looks there are some of improvements.\n"
-            ),
+            MESSAGE_ERROR + "\nError: Looks there are some of improvements.\n",
         ),
     ],
 )
@@ -117,25 +91,6 @@ class TestMain:
             "README.md file not found\n"
             "Error: Looks there are some of improvements.\n"
         )
-
-
-def test_cli_success_path(successful_result: Result) -> None:
-    """Test the CLI success path to cover echo_success call."""
-    # Mock all checks to return successful results
-    successful_results = Results([successful_result])
-
-    with (
-        # To prevent real checks from running;
-        # they trigger setuptools DEBUG logs that close Click's captured stdout via pytest's live log handler.
-        patch("pyvelocity.cli.Checks"),
-        patch("pyvelocity.cli.Results", return_value=successful_results),
-        patch("pyvelocity.cli.echo_success") as mock_echo_success,
-    ):
-        runner = CliRunner()
-        result = runner.invoke(cli.main)
-
-        assert result.exit_code == 0
-        mock_echo_success.assert_called_once()
 
 
 def test_help() -> None:

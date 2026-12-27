@@ -93,13 +93,17 @@ class PylintLineTooLong:
     long is disabled.
     """
 
-    def __init__(self, pylint: Pylint) -> None:
+    def __init__(self, pylint: Pylint, *, uses_flake8: bool) -> None:
         self.pylint = pylint
+        self.uses_flake8 = uses_flake8
 
     def build_message(self) -> str:
-        """Build the advice, or an empty string when Pylint's settings follow it."""
+        """Build the advice, or an empty string when Pylint's settings follow it or Pylint isn't used."""
         max_line_length = self.pylint.format.max_line_length
         if self.pylint.checks_line_length:
+            # Without Flake8, B950 can't check line length instead of Pylint.
+            if not (self.pylint.is_configured and self.uses_flake8):
+                return ""
             return (
                 "Pylint line-too-long is enabled although B950 in flake8-bugbear checks line length. "
                 'Disable it by adding "line-too-long" to disable in [tool.pylint]'
@@ -149,37 +153,51 @@ class Flake8BugbearB950:
 
 
 class LineLength(AdviceCheck):
-    """Check about line length."""
+    """Check that the tools in use agree on line length, and that only one of them checks it.
+
+    A tool is regarded as used only when pyproject.toml has its section.
+    """
 
     ID = "line-length"
 
     def build_message(self) -> str:
+        messages = [self.check_consistency(), *self.list_advices()]
+        return "\n".join(message for message in messages if message)
+
+    def list_advices(self) -> list[str]:
+        """List the advices to leave the line length check to B950, which need Flake8 except Pylint's unused option."""
         ruff = self.configurations.ruff
         flake8 = self.configurations.flake8
-        messages = [
-            self.check_consistency(),
+        pylint = PylintLineTooLong(self.configurations.pylint, uses_flake8=flake8.is_configured).build_message()
+        if not flake8.is_configured:
+            return [pylint]
+        return [
             Flake8BugbearB950(flake8).build_message(),
-            PylintLineTooLong(self.configurations.pylint).build_message(),
+            pylint,
             PycodestyleE501(ruff.NAME, "ignore in [tool.ruff.lint]", ruff.lint.rule_selection).build_message(),
             PycodestyleE501(flake8.NAME, "extend_ignore in [tool.flake8]", flake8.rule_selection).build_message(),
         ]
-        return "\n".join(message for message in messages if message)
 
     def check_consistency(self) -> str:
         """Return the error message when line length settings are not consistent, otherwise an empty string."""
-        target_parameters: list[ConfigurationFileParameter[int]] = [
-            self.configurations.docformatter.wrap_descriptions,
-            self.configurations.docformatter.wrap_summaries,
-            self.configurations.flake8.max_line_length,
-            *self.list_pylint_parameters(),
-            self.configurations.ruff.line_length,
-        ]
-        parameters = [ParameterFactory.create(parameter) for parameter in target_parameters]
-        counter = Counter(parameter.value for parameter in parameters)
-        most_common = counter.most_common()[0]
-        is_ok = most_common[1] == len(target_parameters)
+        parameters = [ParameterFactory.create(parameter) for parameter in self.list_parameters()]
+        if not parameters:
+            return ""
+        most_common = Counter(parameter.value for parameter in parameters).most_common()[0]
+        is_ok = most_common[1] == len(parameters)
         return "" if is_ok else Error(most_common, parameters).build_message()
 
-    def list_pylint_parameters(self) -> list[ConfigurationFileParameter[int]]:
+    def list_parameters(self) -> list[ConfigurationFileParameter[int]]:
+        """List the line length settings of the tools in use."""
+        docformatter = self.configurations.docformatter
+        flake8 = self.configurations.flake8
         pylint = self.configurations.pylint
-        return [pylint.format.max_line_length] if pylint.checks_line_length else []
+        ruff = self.configurations.ruff
+        settings = [
+            (docformatter.is_configured, docformatter.wrap_descriptions),
+            (docformatter.is_configured, docformatter.wrap_summaries),
+            (flake8.is_configured, flake8.max_line_length),
+            (pylint.is_configured and pylint.checks_line_length, pylint.format.max_line_length),
+            (ruff.is_configured, ruff.line_length),
+        ]
+        return [parameter for is_used, parameter in settings if is_used]

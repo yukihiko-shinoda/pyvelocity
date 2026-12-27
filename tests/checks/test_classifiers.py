@@ -13,27 +13,47 @@ class TestClassifiers:
     """Test for Classifiers check."""
 
     @staticmethod
-    @pytest.mark.usefixtures("configured_tmp_path")
+    # usefixtures sets the fixture up before configuration_files, which reads pyproject.toml when created.
+    @pytest.mark.usefixtures("sections_py_project_toml")
     @pytest.mark.parametrize(
-        ("files", "expect_message", "expect_is_ok"),
+        ("sections_py_project_toml", "expect_message", "expect_is_ok"),
         [
-            (
-                ["pyproject_python_success.toml"],
+            pytest.param(
+                {
+                    "project": (
+                        'requires-python = ">=3.14"',
+                        "classifiers = [",
+                        '  "Programming Language :: Python :: 3.14",',
+                        '  "Programming Language :: Python :: 3.15",',
+                        "]",
+                    ),
+                },
                 "",
                 True,
+                id="matched",
             ),
-            (
-                ["pyproject_python_missing_classifiers.toml"],
+            pytest.param(
+                {"project": ('requires-python = ">=3.8"',)},
                 "classifiers field is missing in [project] section of pyproject.toml",
                 False,
+                id="classifiers-missing",
             ),
-            (
-                ["pyproject_classifier_missing_requires_python.toml"],
+            pytest.param(
+                {"project": ("classifiers = [", '  "Programming Language :: Python :: 3.15",', "]")},
                 "requires-python field is missing in [project] section of pyproject.toml",
                 False,
+                id="requires-python-missing",
             ),
-            (
-                ["pyproject_classifier_mismatch_missing.toml"],
+            pytest.param(
+                {
+                    "project": (
+                        'requires-python = ">=3.10"',
+                        "classifiers = [",
+                        '  "Programming Language :: Python :: 3.10",',
+                        '  "Programming Language :: Python :: 3.11",',
+                        "]",
+                    ),
+                },
                 (
                     "Python version classifiers don't match requires-python '>=3.10': missing classifiers: "
                     "Programming Language :: Python :: 3.12, "
@@ -42,31 +62,57 @@ class TestClassifiers:
                     "Programming Language :: Python :: 3.15"
                 ),
                 False,
+                id="versions-missing",
             ),
-            (
-                ["pyproject_classifier_mismatch_extra.toml"],
+            pytest.param(
+                {
+                    "project": (
+                        'requires-python = ">=3.11"',
+                        "classifiers = [",
+                        '  "Programming Language :: Python :: 3.9",',
+                        '  "Programming Language :: Python :: 3.10",',
+                        '  "Programming Language :: Python :: 3.11",',
+                        '  "Programming Language :: Python :: 3.12",',
+                        '  "Programming Language :: Python :: 3.13",',
+                        '  "Programming Language :: Python :: 3.14",',
+                        '  "Programming Language :: Python :: 3.15",',
+                        "]",
+                    ),
+                },
                 (
                     "Python version classifiers don't match requires-python '>=3.11': extra classifiers: "
                     "Programming Language :: Python :: 3.9, Programming Language :: Python :: 3.10"
                 ),
                 False,
+                id="versions-extra",
             ),
-            (
-                ["pyproject_no_project.toml"],
+            pytest.param(
+                {"tool.ruff": ()},
                 "Project section is missing in pyproject.toml",
                 False,
+                id="project-missing",
             ),
-            (
-                ["pyproject_classifier_non_list.toml"],
+            pytest.param(
+                {"project": ('requires-python = ">=3.9"', 'classifiers = "Programming Language :: Python :: 3.9"')},
                 "classifiers field must be a list in [project] section of pyproject.toml",
                 False,
+                id="classifiers-not-list",
             ),
-            (
-                ["pyproject_classifier_invalid_requires_python.toml"],
+            pytest.param(
+                {
+                    "project": (
+                        'requires-python = "invalid-version"',
+                        "classifiers = [",
+                        '  "Programming Language :: Python :: 3.9",',
+                        "]",
+                    ),
+                },
                 "Could not parse requires-python 'invalid-version' in [project] section of pyproject.toml",
                 False,
+                id="requires-python-invalid",
             ),
         ],
+        indirect=["sections_py_project_toml"],
     )
     def test_classifiers_check(
         configuration_files: ConfigurationFiles,

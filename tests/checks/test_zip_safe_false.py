@@ -7,24 +7,25 @@ import pytest
 from pyvelocity.checks.zip_safe_false import ZipSafeFalse
 from pyvelocity.configurations.aggregation import Configurations
 from pyvelocity.configurations.files.aggregation import ConfigurationFiles
-from pyvelocity.configurations.files.sections.setuptools import Setuptools
 
 
 class TestZipSafeFalse:
     """Test for ZipSafeFalse check."""
 
     @staticmethod
-    @pytest.mark.usefixtures("configured_tmp_path")
+    # usefixtures sets the fixture up before configuration_files, which reads pyproject.toml when created.
+    @pytest.mark.usefixtures("sections_py_project_toml")
     @pytest.mark.parametrize(
-        ("files", "expect_message", "expect_is_ok"),
+        ("sections_py_project_toml", "expect_message", "expect_is_ok"),
         [
-            (
-                ["pyproject_setuptools_zip_safe_false.toml"],
+            pytest.param(
+                {"tool.setuptools": ('zip-safe = "false"',)},
                 "",
                 True,
+                id="zip-safe-false",
             ),
-            (
-                ["pyproject_setuptools_zip_safe_true.toml"],
+            pytest.param(
+                {"tool.setuptools": ('zip-safe = "true"',)},
                 (
                     "zip-safe should be \"false\", but found 'true' "
                     "in [tool.setuptools] section of pyproject.toml. "
@@ -32,18 +33,22 @@ class TestZipSafeFalse:
                     "using the deprecated build_egg command."
                 ),
                 False,
+                id="zip-safe-true",
             ),
-            (
-                ["pyproject_setuptools_zip_safe_missing.toml"],
+            pytest.param(
+                {"tool.setuptools": ()},
                 "zip-safe field is missing in [tool.setuptools] section of pyproject.toml",
                 False,
+                id="zip-safe-missing",
             ),
-            (
-                ["pyproject_setuptools_missing.toml"],
+            pytest.param(
+                {"project": ()},
                 "[tool.setuptools] section is missing in pyproject.toml",
                 False,
+                id="setuptools-missing",
             ),
         ],
+        indirect=["sections_py_project_toml"],
     )
     def test_zip_safe_false_check(
         configuration_files: ConfigurationFiles,
@@ -72,29 +77,27 @@ class TestZipSafeFalseValueHandling:
     """Test value handling logic for ZipSafeFalse."""
 
     @staticmethod
+    # usefixtures sets the fixture up before configuration_files, which reads pyproject.toml when created.
+    @pytest.mark.usefixtures("sections_py_project_toml")
     @pytest.mark.parametrize(
-        "zip_safe_value",
-        ["false", "False", "FALSE"],
+        ("sections_py_project_toml", "expect_is_ok"),
+        [
+            pytest.param({"tool.setuptools": ("zip-safe = false",)}, True, id="false"),
+            pytest.param({"tool.setuptools": ('zip-safe = "false"',)}, True, id="false-string"),
+            pytest.param({"tool.setuptools": ('zip-safe = "False"',)}, True, id="false-capitalized"),
+            pytest.param({"tool.setuptools": ('zip-safe = "FALSE"',)}, True, id="false-uppercase"),
+            pytest.param({"tool.setuptools": ("zip-safe = true",)}, False, id="true"),
+            pytest.param({"tool.setuptools": ('zip-safe = "True"',)}, False, id="true-capitalized"),
+            pytest.param({"tool.setuptools": ('zip-safe = "TRUE"',)}, False, id="true-uppercase"),
+            pytest.param({"tool.setuptools": ('zip-safe = "1"',)}, False, id="one"),
+            pytest.param({"tool.setuptools": ('zip-safe = "0"',)}, False, id="zero"),
+            pytest.param({"tool.setuptools": ('zip-safe = "yes"',)}, False, id="yes"),
+            pytest.param({"tool.setuptools": ('zip-safe = "no"',)}, False, id="no"),
+        ],
+        indirect=["sections_py_project_toml"],
     )
-    def test_zip_safe_accepts_false_values(mock_setuptools: Setuptools, zip_safe_value: str) -> None:
-        """Test zip-safe accepts 'false' values (case insensitive)."""
-        zip_safe_false_check = ZipSafeFalse(None, None)  # type: ignore[arg-type]
-        mock_setuptools.zip_safe.value = zip_safe_value
-
-        result = zip_safe_false_check.check_zip_safe(mock_setuptools)
-        assert result.is_ok is True
-
-    @staticmethod
-    @pytest.mark.parametrize(
-        "zip_safe_value",
-        ["true", "True", "TRUE", "1", "0", "yes", "no"],
-    )
-    def test_zip_safe_rejects_non_false_values(mock_setuptools: Setuptools, zip_safe_value: str) -> None:
-        """Test zip-safe rejects non-'false' values."""
-        zip_safe_false_check = ZipSafeFalse(None, None)  # type: ignore[arg-type]
-        mock_setuptools.zip_safe.value = zip_safe_value
-
-        result = zip_safe_false_check.check_zip_safe(mock_setuptools)
-        assert result.is_ok is False
-        assert "zip-safe should be" in result.message
-        assert "deprecated build_egg command" in result.message
+    def test_value(configuration_files: ConfigurationFiles, *, expect_is_ok: bool) -> None:
+        """Test that only false is accepted, as a boolean or a string in any case."""
+        result = ZipSafeFalse(configuration_files, Configurations(configuration_files)).execute()
+        assert result.is_ok is expect_is_ok
+        assert ("deprecated build_egg command" in result.message) is not expect_is_ok

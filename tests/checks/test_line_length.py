@@ -132,6 +132,64 @@ class TestLineLength:
                 False,
                 id="docformatter-one-default-without-black",
             ),
+            # Tools without their sections are regarded as unused, so their defaults are neither compared nor advised.
+            pytest.param(
+                {"tool.docformatter": None, "tool.flake8": None, "tool.pylint": None},
+                "",
+                True,
+                id="only-ruff",
+            ),
+            pytest.param(
+                {"tool.docformatter": None, "tool.flake8": None, "tool.pylint": None, "tool.ruff": None},
+                "",
+                True,
+                id="no-tool",
+            ),
+            pytest.param(
+                {
+                    "tool.docformatter": None,
+                    "tool.flake8": None,
+                    "tool.pylint": None,
+                    "tool.pylint.format": ("max-line-length = 119",),
+                    "tool.ruff.lint": ('select = ["E"]',),
+                },
+                "",
+                True,
+                id="without-flake8",
+            ),
+            pytest.param(
+                {"tool.flake8": None, "tool.pylint": None, "tool.pylint.format": ("max-line-length = 100",)},
+                (
+                    "Line length are not consistent.\n"
+                    "\tMost common = 119\n"
+                    "\tpyproject.toml tool.pylint.format max-line-length = 100"
+                ),
+                False,
+                id="without-flake8-inconsistent",
+            ),
+            pytest.param(
+                {"tool.flake8": None, "tool.pylint.format": ("max-line-length = 119",)},
+                (
+                    "pyproject.toml tool.pylint.format max-line-length = 119 is unused "
+                    "since Pylint line-too-long is disabled. Remove it"
+                ),
+                False,
+                id="without-flake8-pylint-max-line-length-unused",
+            ),
+            pytest.param({"tool.pylint": None}, "", True, id="without-pylint"),
+            # An empty section means that the tool is used with its defaults.
+            pytest.param(
+                {"tool.pylint": ()},
+                (
+                    "Line length are not consistent.\n"
+                    "\tMost common = 119\n"
+                    "\tPylint tool default max-line-length = 100\n"
+                    "Pylint line-too-long is enabled although B950 in flake8-bugbear checks line length. "
+                    'Disable it by adding "line-too-long" to disable in [tool.pylint]'
+                ),
+                False,
+                id="pylint-section-empty",
+            ),
         ],
         indirect=["line_length_py_project_toml"],
     )

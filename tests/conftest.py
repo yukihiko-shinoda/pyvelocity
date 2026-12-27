@@ -5,7 +5,6 @@
 from __future__ import annotations
 
 import shutil
-import tempfile
 from pathlib import Path
 from types import MappingProxyType
 from typing import TYPE_CHECKING
@@ -13,31 +12,28 @@ from typing import TYPE_CHECKING
 import pytest
 from click.testing import CliRunner
 
-from pyvelocity.checks import Result
 from pyvelocity.configurations.aggregation import Configurations
 from pyvelocity.configurations.files import ConfigurationFile
 from pyvelocity.configurations.files.aggregation import ConfigurationFiles
-from pyvelocity.configurations.files.py_project_toml import PyProjectToml
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
     from collections.abc import Generator
     from collections.abc import Mapping
 
-    from pyvelocity.configurations.files.sections.setuptools import Setuptools
+
+def _copy_project_files(resource_path_root: Path, files: list[str], directory: Path) -> None:
+    """Copy the resources as pyproject.toml and, when the second one is given, README.md."""
+    # The README.md is optional, so the lengths may differ.
+    for file, name in zip(files, ("pyproject.toml", "README.md"), strict=False):
+        shutil.copy(resource_path_root / file, directory / name)
 
 
 @pytest.fixture
-def configured_cli_runner(
-    tmp_path: Path,
-    resource_path_root: Path,
-    files: list[str],
-) -> Generator[CliRunner, None, None]:
-    """Prepare CLI runner with pyproject.toml in temporary directory."""
-    runner = CliRunner()
-    with runner.isolated_filesystem(temp_dir=tmp_path) as temp_dir:
-        shutil.copy(resource_path_root / files[0], Path(temp_dir) / "pyproject.toml")
-        yield runner
+# Reason: Using fixture. pylint: disable-next=redefined-outer-name
+def configured_cli_runner(ch_tmp_path: Path, resource_path_root: Path, files: list[str]) -> CliRunner:
+    """Prepare CLI runner with pyproject.toml, and README.md if given, in temporary directory."""
+    _copy_project_files(resource_path_root, files, ch_tmp_path)
+    return CliRunner()
 
 
 @pytest.fixture
@@ -67,8 +63,8 @@ def ch_tmp_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 @pytest.fixture
 # Reason: Using fixture. pylint: disable-next=redefined-outer-name
 def configured_tmp_path(ch_tmp_path: Path, resource_path_root: Path, files: list[str]) -> Path:
-    """Prepare pyproject.toml in temporary directory."""
-    shutil.copy(resource_path_root / files[0], ch_tmp_path / "pyproject.toml")
+    """Prepare pyproject.toml, and README.md if given, in temporary directory."""
+    _copy_project_files(resource_path_root, files, ch_tmp_path)
     return ch_tmp_path
 
 
@@ -144,16 +140,14 @@ def _write_py_project_toml(
     return path
 
 
-def _create_temp_pyproject_toml(content: str) -> PyProjectToml:
-    """Create a temporary pyproject.toml file with the given content and return PyProjectToml object."""
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".toml", delete=False) as f:
-        f.write(content)
-        temp_path = Path(f.name)
-
-    try:
-        return PyProjectToml(temp_path)
-    finally:
-        temp_path.unlink()  # Clean up the temporary file
+@pytest.fixture
+# Reason: Using fixture. pylint: disable-next=redefined-outer-name
+def empty_files(ch_tmp_path: Path, request: pytest.FixtureRequest) -> None:
+    """Create empty files of the paths given by indirect parametrization, such as `package/__init__.py`."""
+    for name in request.param:
+        path = ch_tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.touch()
 
 
 @pytest.fixture
@@ -167,66 +161,6 @@ def configuration_files() -> ConfigurationFiles:
 def configurations(configuration_files: ConfigurationFiles) -> Configurations:
     """Fixture providing a Configurations instance."""
     return Configurations(configuration_files)
-
-
-@pytest.fixture
-def successful_result() -> Result:
-    """Fixture providing a successful Result for testing."""
-    return Result("test", is_ok=True, message="")
-
-
-@pytest.fixture
-def failed_result() -> Result:
-    """Fixture providing a failed Result for testing."""
-    return Result("test", is_ok=False, message="Test failure message")
-
-
-@pytest.fixture
-def mock_setuptools() -> Setuptools:
-    """Fixture providing a real Setuptools object for testing."""
-    # Create a temporary pyproject.toml with setuptools configuration
-    content = """[tool.setuptools]
-zip-safe = "false"
-package-data = {"*" = ["py.typed"]}
-"""
-    pyproject_toml = _create_temp_pyproject_toml(content)
-    setuptools = pyproject_toml.setuptools
-
-    # Ensure setuptools is not None (it should never be with valid config)
-    if setuptools is None:
-        msg = "Failed to create setuptools configuration"
-        raise RuntimeError(msg)
-
-    # Add packages attribute for typed check compatibility
-    setuptools.packages = ["testpackage"]  # type: ignore[attr-defined]
-
-    return setuptools
-
-
-@pytest.fixture
-def mock_setuptools_with_packages() -> Callable[[list[str]], Setuptools]:
-    """Fixture providing a real Setuptools object factory with specific packages."""
-
-    def _mock_setuptools_with_packages(packages: list[str]) -> Setuptools:
-        # Create a temporary pyproject.toml with setuptools configuration
-        content = """[tool.setuptools]
-zip-safe = "false"
-package-data = {"*" = ["py.typed"]}
-"""
-        pyproject_toml = _create_temp_pyproject_toml(content)
-        setuptools = pyproject_toml.setuptools
-
-        # Ensure setuptools is not None (it should never be with valid config)
-        if setuptools is None:
-            msg = "Failed to create setuptools configuration"
-            raise RuntimeError(msg)
-
-        # Set the specific packages for this instance
-        setuptools.packages = packages  # type: ignore[attr-defined]
-
-        return setuptools
-
-    return _mock_setuptools_with_packages
 
 
 @pytest.fixture
@@ -272,87 +206,3 @@ setup(
         # Clean up - remove the file after test
         if setup_py_path.exists():
             setup_py_path.unlink()
-
-
-@pytest.fixture
-def mock_py_project_toml_with_typing_classifier() -> PyProjectToml:
-    """Fixture providing a real pyproject.toml with 'Typing :: Typed' classifier."""
-    content = """[project]
-name = "test"
-version = "0.1.0"
-description = "Test project"
-readme = "README.md"
-requires-python = ">=3.9"
-classifiers = [
-    "Development Status :: 4 - Beta",
-    "Typing :: Typed"
-]
-"""
-    return _create_temp_pyproject_toml(content)
-
-
-@pytest.fixture
-def mock_py_project_toml_without_typing_classifier() -> PyProjectToml:
-    """Fixture providing a real pyproject.toml without 'Typing :: Typed' classifier."""
-    content = """[project]
-name = "test"
-version = "0.1.0"
-description = "Test project"
-readme = "README.md"
-requires-python = ">=3.9"
-classifiers = [
-    "Development Status :: 4 - Beta",
-    "License :: OSI Approved"
-]
-"""
-    return _create_temp_pyproject_toml(content)
-
-
-@pytest.fixture
-def mock_py_project_toml_empty_classifiers() -> PyProjectToml:
-    """Fixture providing a real pyproject.toml with empty classifiers list."""
-    content = """[project]
-name = "test"
-version = "0.1.0"
-description = "Test project"
-readme = "README.md"
-requires-python = ">=3.9"
-classifiers = []
-"""
-    return _create_temp_pyproject_toml(content)
-
-
-@pytest.fixture
-def mock_py_project_toml_non_list_classifiers() -> PyProjectToml:
-    """Fixture providing a real pyproject.toml with non-list classifiers."""
-    content = """[project]
-name = "test"
-version = "0.1.0"
-description = "Test project"
-readme = "README.md"
-requires-python = ">=3.9"
-classifiers = "not-a-list"
-"""
-    return _create_temp_pyproject_toml(content)
-
-
-@pytest.fixture
-def mock_py_project_toml_no_project() -> PyProjectToml:
-    """Fixture providing a real pyproject.toml with no project section."""
-    content = """[tool.setuptools]
-zip-safe = "false"
-"""
-    return _create_temp_pyproject_toml(content)
-
-
-@pytest.fixture
-def mock_py_project_toml_no_classifiers() -> PyProjectToml:
-    """Fixture providing a real pyproject.toml with no classifiers field."""
-    content = """[project]
-name = "test"
-version = "0.1.0"
-description = "Test project"
-readme = "README.md"
-requires-python = ">=3.9"
-"""
-    return _create_temp_pyproject_toml(content)

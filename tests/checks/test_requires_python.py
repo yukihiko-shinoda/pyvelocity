@@ -13,34 +13,40 @@ class TestRequiresPython:
     """Test for RequiresPython check."""
 
     @staticmethod
-    @pytest.mark.usefixtures("configured_tmp_path")
+    # usefixtures sets the fixture up before configuration_files, which reads pyproject.toml when created.
+    @pytest.mark.usefixtures("sections_py_project_toml")
     @pytest.mark.parametrize(
-        ("files", "expect_message", "expect_is_ok"),
+        ("sections_py_project_toml", "expect_message", "expect_is_ok"),
         [
-            (
-                ["pyproject_python_success.toml"],
+            pytest.param(
+                {"project": ('requires-python = ">=3.8"',)},
                 "",
                 True,
+                id="latest-supported",
             ),
-            (
-                ["pyproject_python_missing_requires.toml"],
+            pytest.param(
+                {"project": ()},
                 "requires-python field is missing in [project] section of pyproject.toml",
                 False,
+                id="requires-python-missing",
             ),
-            (
-                ["pyproject_python_old_requires.toml"],
+            pytest.param(
+                {"project": ('requires-python = ">=3.16"',)},
                 (
                     "requires-python should support Python 3.15, "
                     "but found '>=3.16' in [project] section of pyproject.toml"
                 ),
                 False,
+                id="latest-unsupported",
             ),
-            (
-                ["pyproject_no_project.toml"],
+            pytest.param(
+                {"tool.ruff": ()},
                 "Project section is missing in pyproject.toml",
                 False,
+                id="project-missing",
             ),
         ],
+        indirect=["sections_py_project_toml"],
     )
     def test_requires_python_check(
         configuration_files: ConfigurationFiles,

@@ -95,12 +95,21 @@ defaults change between versions. Then take the following all steps:
 1. Add the check as `checks/<check_id>.py`, with the hyphens of its `ID` replaced by underscores.
 2. Register it in `Checks`. The order there is the order of the messages.
 3. If it needs a new setting, read it through the layers above.
-4. Test it in `tests/checks/test_<check_id>.py`. The `sections_py_project_toml` fixture writes a `pyproject.toml` of
-   only the sections that each parametrized case gives.
-5. If the new check reports `tests/testresources/pyproject_error.toml`, add its message to the expected output in both
-   of the following files:
-   - `tests/checks/test_aggregation.py`
-   - `tests/test_cli.py`
+4. Test it in `tests/checks/test_<check_id>.py`, as described in "TOML for Tests" below.
+5. Cover it in the E2E tests by the following all changes:
+   - Add the setting that passes it to `tests/testresources/pyproject_success.toml`
+   - Add the setting that it reports to `tests/testresources/pyproject_error.toml`
+   - Add its message to `MESSAGE_ERROR` in `tests/expected_messages.py`
 6. Document it in both of the following places of `README.md`:
    - The table of check IDs
    - The detailed sections
+
+## TOML for Tests
+
+Where to write TOML depends on what the test runs:
+
+| What the test runs | Where to write TOML |
+| --- | --- |
+| Every check, or the CLI (E2E) | Independent files in `tests/testresources`, with many settings like a real project |
+| One check that few settings decide | The `sections_py_project_toml` fixture, with only the settings that decide the result |
+| One check that needs many settings to pass | A fixture with passing settings as the base, such as `line_length_py_project_toml`, with only the difference |
