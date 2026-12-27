@@ -25,6 +25,8 @@ class Docformatter(Tool):
     """Docformatter configurations."""
 
     NAME = "docformatter"
+    # docformatter wraps both descriptions and summaries at this length by default when black = true.
+    DEFAULT_WRAP_WITH_BLACK = 88
 
     def __init__(self, configuration_files: ConfigurationFiles) -> None:
         where_tool_default = WhereToolDefault(self)
@@ -52,6 +54,9 @@ class Docformatter(Tool):
         self.is_configured = True
         self.is_recursive = section_docformatter.is_recursive()
         self.is_black_compatible = section_docformatter.is_black_compatible()
+        if self.is_black_compatible:
+            self.wrap_descriptions.value = self.DEFAULT_WRAP_WITH_BLACK
+            self.wrap_summaries.value = self.DEFAULT_WRAP_WITH_BLACK
         if is_not_none_value(section_docformatter.wrap_descriptions):
             self.wrap_descriptions = section_docformatter.wrap_descriptions
         if is_not_none_value(section_docformatter.wrap_summaries):

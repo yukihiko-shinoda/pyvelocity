@@ -101,6 +101,37 @@ class TestLineLength:
                 False,
                 id="flake8-e501-enabled",
             ),
+            # With black = true, docformatter wraps at 88 by default, instead of 72 (descriptions) and 79 (summaries).
+            pytest.param(
+                {
+                    "tool.docformatter": ("black = true",),
+                    "tool.flake8": ("max_line_length = 80", 'extend_select = ["B9"]', 'extend_ignore = ["E501"]'),
+                    "tool.ruff": ("line-length = 88",),
+                },
+                "",
+                True,
+                id="docformatter-default-with-black",
+            ),
+            pytest.param(
+                {"tool.docformatter": ("black = true", "wrap-descriptions = 119")},
+                (
+                    "Line length are not consistent.\n"
+                    "\tMost common = 119\n"
+                    "\tdocformatter tool default wrap summaries = 88"
+                ),
+                False,
+                id="docformatter-one-default-with-black",
+            ),
+            pytest.param(
+                {"tool.docformatter": ("wrap-descriptions = 119",)},
+                (
+                    "Line length are not consistent.\n"
+                    "\tMost common = 119\n"
+                    "\tdocformatter tool default wrap summaries = 79"
+                ),
+                False,
+                id="docformatter-one-default-without-black",
+            ),
         ],
         indirect=["line_length_py_project_toml"],
     )
