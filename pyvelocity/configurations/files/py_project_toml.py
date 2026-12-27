@@ -12,7 +12,6 @@ from pyvelocity.configurations.files.sections.coverage import Coverage
 from pyvelocity.configurations.files.sections.docformatter import Docformatter
 from pyvelocity.configurations.files.sections.factory import PyProjectTomlSectionFactory
 from pyvelocity.configurations.files.sections.flake8 import Flake8
-from pyvelocity.configurations.files.sections.isort import Isort
 from pyvelocity.configurations.files.sections.mypy import Mypy
 from pyvelocity.configurations.files.sections.project import Project
 from pyvelocity.configurations.files.sections.pylint import PyProjectTomlPylintFactory
@@ -45,7 +44,6 @@ class PyProjectToml(ConfigurationFile):
         self.coverage = PyProjectTomlSectionFactory.create(self, node_tool, Coverage, tool)
         self.docformatter = PyProjectTomlSectionFactory.create(self, node_tool, Docformatter, tool)
         self.flake8 = PyProjectTomlSectionFactory.create(self, node_tool, Flake8, tool)
-        self.isort = PyProjectTomlSectionFactory.create(self, node_tool, Isort, tool)
         self.mypy = PyProjectTomlSectionFactory.create(self, node_tool, Mypy, tool)
         self.pylint = PyProjectTomlPylintFactory.create(self, node_tool, tool)
         self.pytest = PyProjectTomlSectionFactory.create(self, node_tool, Pytest, tool)

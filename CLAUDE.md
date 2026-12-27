@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-PyVelocity is a Python tool that checks configuration consistency across Python development tools to improve development velocity. It validates that line-length settings are consistent across docformatter, isort, Black, flake8, and Pylint, and ensures projects use pyproject.toml for configuration.
+PyVelocity is a Python tool that checks configuration consistency across Python development tools to improve development velocity. It validates that line-length settings are consistent across docformatter, flake8, Ruff, and Pylint, and ensures projects use pyproject.toml for configuration.
 
 ## Development Commands
 
@@ -44,7 +44,7 @@ The codebase follows a modular architecture with three main components:
 ### 1. Configuration Management (`pyvelocity/configurations/`)
 - **Files layer** (`files/`): Parses pyproject.toml and README.md (setup.py and setup.cfg are only detected by the
   `legacy-setup-files` check, never parsed)
-- **Tools layer** (`tools/`): Abstracts configuration for each tool (Black, isort, flake8, Pylint, docformatter)
+- **Tools layer** (`tools/`): Abstracts configuration for each tool (Ruff, flake8, Pylint, docformatter, etc.)
 - **Aggregation** (`aggregation.py`): Combines all tool configurations
 
 ### 2. Checks (`pyvelocity/checks/`)

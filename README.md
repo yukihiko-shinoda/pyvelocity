@@ -25,8 +25,6 @@ PyVelocity performs the following checks to ensure your Python project follows b
 Ensures consistent line length settings across all Python development tools:
 
 - **docformatter**: `wrap-descriptions` and `wrap-summaries`
-- **isort**: `line_length`
-- **Black**: `line-length`
 - **flake8**: `max-line-length`
 - **Ruff**: `line-length`
 - **Pylint**: `format.max-line-length`

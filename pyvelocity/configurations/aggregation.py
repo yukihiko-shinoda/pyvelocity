@@ -8,7 +8,6 @@ from pyvelocity.configurations.tools.black import Black
 from pyvelocity.configurations.tools.coverage import Coverage
 from pyvelocity.configurations.tools.docformatter import Docformatter
 from pyvelocity.configurations.tools.flake8 import Flake8
-from pyvelocity.configurations.tools.isort import Isort
 from pyvelocity.configurations.tools.mypy import Mypy
 from pyvelocity.configurations.tools.pylint import Pylint
 from pyvelocity.configurations.tools.pytest import Pytest
@@ -29,7 +28,6 @@ class Configurations:
         self.coverage = Coverage(configuration_files)
         self.docformatter = Docformatter(configuration_files)
         self.flake8 = Flake8(configuration_files)
-        self.isort = Isort(configuration_files)
         self.mypy = Mypy(configuration_files)
         self.pylint = Pylint(configuration_files)
         self.pytest = Pytest(configuration_files)
