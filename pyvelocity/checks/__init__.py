@@ -31,3 +31,16 @@ class Check(ABC):
     @abstractmethod
     def execute(self) -> Result:
         raise NotImplementedError  # pragma: no cover
+
+
+class AdviceCheck(Check):
+    """Abstract check class which only builds an advice, and passes when there is nothing to advise."""
+
+    def execute(self) -> Result:
+        message = self.build_message()
+        return Result(self.ID, is_ok=not message, message=message)
+
+    @abstractmethod
+    def build_message(self) -> str:
+        """Build the advice, or an empty string when the project follows it or the check doesn't apply."""
+        raise NotImplementedError  # pragma: no cover

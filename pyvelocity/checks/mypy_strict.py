@@ -4,18 +4,16 @@
 
 from __future__ import annotations
 
-from pyvelocity.checks import Check
-from pyvelocity.checks import Result
+from pyvelocity.checks import AdviceCheck
 
 
-class MypyStrict(Check):
+class MypyStrict(AdviceCheck):
     """Check that mypy runs in strict mode, which catches type bugs before the codebase grows."""
 
     ID = "mypy-strict"
 
-    def execute(self) -> Result:
+    def build_message(self) -> str:
         mypy = self.configurations.mypy
         if not mypy.is_configured or mypy.is_strict:
-            return Result(self.ID, is_ok=True, message="")
-        message = "mypy strict mode is not enabled. Set strict = true in [tool.mypy]"
-        return Result(self.ID, is_ok=False, message=message)
+            return ""
+        return "mypy strict mode is not enabled. Set strict = true in [tool.mypy]"

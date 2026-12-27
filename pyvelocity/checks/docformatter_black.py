@@ -4,20 +4,18 @@
 
 from __future__ import annotations
 
-from pyvelocity.checks import Check
-from pyvelocity.checks import Result
+from pyvelocity.checks import AdviceCheck
 
 
-class DocformatterBlack(Check):
+class DocformatterBlack(AdviceCheck):
     """Check that docformatter keeps the docstring format of Black, which Ruff's formatter follows as well."""
 
     ID = "docformatter-black"
 
-    def execute(self) -> Result:
+    def build_message(self) -> str:
         if not self.conflicts():
-            return Result(self.ID, is_ok=True, message="")
-        message = "docformatter undoes the docstring format of Black and Ruff. Set black = true in [tool.docformatter]"
-        return Result(self.ID, is_ok=False, message=message)
+            return ""
+        return "docformatter undoes the docstring format of Black and Ruff. Set black = true in [tool.docformatter]"
 
     def conflicts(self) -> bool:
         docformatter = self.configurations.docformatter
