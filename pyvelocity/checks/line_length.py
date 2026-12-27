@@ -161,7 +161,7 @@ class LineLength(Check):
             self.check_consistency(),
             Flake8BugbearB950(flake8).build_message(),
             PylintLineTooLong(self.configurations.pylint).build_message(),
-            PycodestyleE501(ruff.NAME, "ignore in [tool.ruff.lint]", ruff.rule_selection).build_message(),
+            PycodestyleE501(ruff.NAME, "ignore in [tool.ruff.lint]", ruff.lint.rule_selection).build_message(),
             PycodestyleE501(flake8.NAME, "extend_ignore in [tool.flake8]", flake8.rule_selection).build_message(),
         ]
         message = "\n".join(message for message in messages if message)

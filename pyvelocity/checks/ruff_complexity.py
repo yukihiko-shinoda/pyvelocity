@@ -22,7 +22,7 @@ class RuffComplexity(Check):
 
     def execute(self) -> Result:
         ruff = self.configurations.ruff
-        if not ruff.is_configured or ruff.rule_selection.is_enabled(self.COMPLEX_STRUCTURE):
+        if not ruff.is_configured or ruff.lint.enables(self.COMPLEX_STRUCTURE):
             return Result(self.ID, is_ok=True, message="")
         message = (
             'Ruff C901 in mccabe is not enabled. Enable it by adding "C90" to extend-select in [tool.ruff.lint], '

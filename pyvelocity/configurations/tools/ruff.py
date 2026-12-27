@@ -9,12 +9,12 @@ from typing import TYPE_CHECKING
 from pyvelocity.configurations.files.sections import ConfigurationFileParameter
 from pyvelocity.configurations.files.sections import WhereToolDefault
 from pyvelocity.configurations.files.sections import is_not_none_value
-from pyvelocity.configurations.files.sections import ruff
-from pyvelocity.configurations.files.sections.rule_codes import RuleSelection
+from pyvelocity.configurations.files.sections.ruff import RuffLint
 from pyvelocity.configurations.tools import Tool
 
 if TYPE_CHECKING:
     from pyvelocity.configurations.files.aggregation import ConfigurationFiles
+    from pyvelocity.configurations.files.sections.ruff import Ruff as SectionRuff
 
 
 class Ruff(Tool):
@@ -30,19 +30,15 @@ class Ruff(Tool):
         )
         # Ruff is regarded as used only when pyproject.toml has its section.
         self.is_configured = False
-        self.rule_selection = RuleSelection(ruff.Ruff.DEFAULT_SELECT, [])
-        self.external: list[str] = []
-        self.preview = False
+        # The linter options of an empty table are Ruff's defaults.
+        self.lint = RuffLint({})
         if configuration_files.py_project_toml:
             self.overwrite(configuration_files.py_project_toml.ruff)
 
-    def overwrite(self, section_ruff: ruff.Ruff | None) -> None:
-        """Overwrite the defaults by the section."""
+    def overwrite(self, section_ruff: SectionRuff | None) -> None:
         if not section_ruff:
             return
         self.is_configured = True
-        if is_not_none_value(section_ruff.line_length):
-            self.line_length = section_ruff.line_length
-        self.rule_selection = section_ruff.rule_selection()
-        self.external = section_ruff.external()
-        self.preview = section_ruff.preview()
+        if is_not_none_value(section_ruff.top_level.line_length):
+            self.line_length = section_ruff.top_level.line_length
+        self.lint = section_ruff.lint

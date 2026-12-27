@@ -1,12 +1,16 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 Yukihiko Shinoda
 # SPDX-License-Identifier: MIT
-"""Implements the rules Ruff selects by default.
+"""Implements the facts about Ruff's rules that change with its version.
 
-Ruff 0.17.8 selects a curated set of rules by default, which code prefixes can't express, so every code is listed.
-Update the list when Ruff changes the default, with the codes `ruff check --show-settings` lists in
-`linter.rules.enabled` for an empty `[tool.ruff]` section.
+Update every fact here together when supporting another version of Ruff.
 """
 
+RUFF_VERSION = "0.17.8"
+# Codes of Flake8 plugins that Ruff implements only in preview, taken from `ruff rule <code>`. The other codes the
+# ruff-external check covers are regarded as unimplemented by Ruff.
+RUFF_PREVIEW_PLUGIN_RULES: frozenset[str] = frozenset({"B043", "B901", "B903", "B909"})
+# Ruff selects a curated set of rules by default, which code prefixes can't express, so every code is listed, taken
+# from `linter.rules.enabled` that `ruff check --show-settings` lists for an empty `[tool.ruff]` section.
 # One code per line, since Ruff's SIM905 rejects splitting a string of the codes, and so that updating the list
 # changes one line per code.
 RUFF_DEFAULT_RULES: tuple[str, ...] = (
