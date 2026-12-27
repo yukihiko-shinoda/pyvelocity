@@ -9,6 +9,7 @@ from pyvelocity.checks import Result
 from pyvelocity.checks.badges import Badges
 from pyvelocity.checks.bandit_assert_in_tests import BanditAssertInTests
 from pyvelocity.checks.classifiers import Classifiers
+from pyvelocity.checks.coverage_type_checking import CoverageTypeChecking
 from pyvelocity.checks.docformatter_black import DocformatterBlack
 from pyvelocity.checks.docformatter_recursive import DocformatterRecursive
 from pyvelocity.checks.flake8_black import Flake8Black
@@ -67,6 +68,7 @@ class Checks:
             RuffAssertInTests,
             BanditAssertInTests,
             MypyStrict,
+            CoverageTypeChecking,
             Readme,
             RequiresPython,
             Classifiers,

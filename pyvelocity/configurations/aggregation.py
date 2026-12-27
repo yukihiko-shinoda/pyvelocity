@@ -5,6 +5,7 @@
 from pyvelocity.configurations.files.aggregation import ConfigurationFiles
 from pyvelocity.configurations.tools.bandit import Bandit
 from pyvelocity.configurations.tools.black import Black
+from pyvelocity.configurations.tools.coverage import Coverage
 from pyvelocity.configurations.tools.docformatter import Docformatter
 from pyvelocity.configurations.tools.flake8 import Flake8
 from pyvelocity.configurations.tools.isort import Isort
@@ -24,6 +25,7 @@ class Configurations:
     def __init__(self, configuration_files: ConfigurationFiles) -> None:
         self.bandit = Bandit(configuration_files)
         self.black = Black(configuration_files)
+        self.coverage = Coverage(configuration_files)
         self.docformatter = Docformatter(configuration_files)
         self.flake8 = Flake8(configuration_files)
         self.isort = Isort(configuration_files)

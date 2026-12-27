@@ -177,6 +177,13 @@ that matches paths of files, such as `*/test_*.py`, and also passes in any of th
 Ensures that `strict = true` is set in `[tool.mypy]`, which catches type bugs before the codebase grows. This check
 applies only when `pyproject.toml` has a `[tool.mypy]` section.
 
+#### `coverage-type-checking`
+
+Ensures that coverage excludes `if TYPE_CHECKING:` blocks, which never run. coverage excludes them by default since
+version 7.10.0, but `exclude_lines` in `[tool.coverage.report]` replaces the default. This check reports only when
+`exclude_lines` is set and neither it nor `exclude_also` matches `if TYPE_CHECKING:`. Use `exclude_also`, which keeps
+the default, instead of `exclude_lines`.
+
 #### `using-py-project-toml`
 
 Verifies that your project uses `pyproject.toml` for configuration instead of legacy files.
