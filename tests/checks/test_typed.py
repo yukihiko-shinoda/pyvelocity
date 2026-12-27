@@ -14,10 +14,10 @@ from pyvelocity.checks.typed import Typed
 from pyvelocity.checks.typed import TypingClassifierValidator
 from pyvelocity.configurations.aggregation import Configurations
 from pyvelocity.configurations.files.aggregation import ConfigurationFiles
+from pyvelocity.configurations.files.py_project_toml import PyProjectToml
 
 if TYPE_CHECKING:
     from pyvelocity.checks import Result
-    from pyvelocity.configurations.files.py_project_toml import PyProjectToml
 
 
 class TestTyped:
@@ -180,70 +180,40 @@ class TestTyped:
 
 
 class TestTypingClassifierValidator:
-    """Test the TypingClassifierValidator class using pytest fixtures."""
+    """Test for TypingClassifierValidator."""
+
+    @staticmethod
+    @pytest.mark.parametrize(
+        ("sections_py_project_toml", "expect_value", "expect_present"),
+        [
+            pytest.param({"tool.ruff": ()}, None, False, id="project-missing"),
+            pytest.param({"project": ()}, None, False, id="classifiers-missing"),
+            pytest.param({"project": ('classifiers = "not-a-list"',)}, "not-a-list", False, id="classifiers-not-list"),
+            pytest.param({"project": ("classifiers = []",)}, [], False, id="classifiers-empty"),
+            pytest.param(
+                {"project": ('classifiers = ["License :: OSI Approved"]',)},
+                ["License :: OSI Approved"],
+                False,
+                id="another-classifier",
+            ),
+            pytest.param(
+                {"project": ('classifiers = ["License :: OSI Approved", "Typing :: Typed"]',)},
+                ["License :: OSI Approved", "Typing :: Typed"],
+                True,
+                id="typing-classifier",
+            ),
+        ],
+        indirect=["sections_py_project_toml"],
+    )
+    def test(sections_py_project_toml: Path, expect_value: object, *, expect_present: bool) -> None:
+        """Test the value of classifiers, and whether it has the typing classifier."""
+        validator = TypingClassifierValidator(PyProjectToml(sections_py_project_toml))
+        assert validator.classifiers_value == expect_value
+        assert validator.is_typing_classifier_present() is expect_present
 
     @staticmethod
     def test_no_pyproject_toml() -> None:
-        """Test validator when no pyproject.toml exists."""
-        validator = TypingClassifierValidator(None)
-        assert validator.is_typing_classifier_present() is False
-
-    @staticmethod
-    def test_no_project_section(mock_py_project_toml_no_project: PyProjectToml) -> None:
-        """Test validator when project section is missing."""
-        validator = TypingClassifierValidator(mock_py_project_toml_no_project)
-        assert validator.is_typing_classifier_present() is False
-
-    @staticmethod
-    def test_no_classifiers_field(mock_py_project_toml_no_classifiers: PyProjectToml) -> None:
-        """Test validator when classifiers field is missing."""
-        validator = TypingClassifierValidator(mock_py_project_toml_no_classifiers)
-        assert validator.is_typing_classifier_present() is False
-
-    @staticmethod
-    def test_classifiers_value_none(mock_py_project_toml_no_classifiers: PyProjectToml) -> None:
-        """Test validator when classifiers field has None value."""
-        validator = TypingClassifierValidator(mock_py_project_toml_no_classifiers)
-        assert validator.is_typing_classifier_present() is False
-
-    @staticmethod
-    def test_classifiers_not_list(mock_py_project_toml_non_list_classifiers: PyProjectToml) -> None:
-        """Test validator when classifiers is not a list."""
-        validator = TypingClassifierValidator(mock_py_project_toml_non_list_classifiers)
-        assert validator.is_typing_classifier_present() is False
-
-    @staticmethod
-    def test_typing_classifier_present(mock_py_project_toml_with_typing_classifier: PyProjectToml) -> None:
-        """Test validator when 'Typing :: Typed' classifier is present."""
-        validator = TypingClassifierValidator(mock_py_project_toml_with_typing_classifier)
-        assert validator.is_typing_classifier_present() is True
-
-    @staticmethod
-    def test_typing_classifier_missing(mock_py_project_toml_without_typing_classifier: PyProjectToml) -> None:
-        """Test validator when 'Typing :: Typed' classifier is not present."""
-        validator = TypingClassifierValidator(mock_py_project_toml_without_typing_classifier)
-        assert validator.is_typing_classifier_present() is False
-
-    @staticmethod
-    def test_empty_classifiers_list(mock_py_project_toml_empty_classifiers: PyProjectToml) -> None:
-        """Test validator when classifiers list is empty."""
-        validator = TypingClassifierValidator(mock_py_project_toml_empty_classifiers)
-        assert validator.is_typing_classifier_present() is False
-
-    @staticmethod
-    def test_extract_classifiers_value_py_project_toml_none() -> None:
-        """Test classifiers_value when py_project_toml is None."""
+        """Test case when no pyproject.toml exists."""
         validator = TypingClassifierValidator(None)
         assert validator.classifiers_value is None
-
-    @staticmethod
-    def test_extract_classifiers_value_project_none(mock_py_project_toml_no_project: PyProjectToml) -> None:
-        """Test classifiers_value when project is None."""
-        validator = TypingClassifierValidator(mock_py_project_toml_no_project)
-        assert validator.classifiers_value is None
-
-    @staticmethod
-    def test_extract_classifiers_value_classifiers_none(mock_py_project_toml_no_classifiers: PyProjectToml) -> None:
-        """Test classifiers_value when classifiers is None."""
-        validator = TypingClassifierValidator(mock_py_project_toml_no_classifiers)
-        assert validator.classifiers_value is None
+        assert validator.is_typing_classifier_present() is False

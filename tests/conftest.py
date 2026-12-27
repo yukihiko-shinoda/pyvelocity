@@ -13,14 +13,12 @@ from typing import TYPE_CHECKING
 import pytest
 from click.testing import CliRunner
 
-from pyvelocity.checks import Result
 from pyvelocity.configurations.aggregation import Configurations
 from pyvelocity.configurations.files import ConfigurationFile
 from pyvelocity.configurations.files.aggregation import ConfigurationFiles
 from pyvelocity.configurations.files.py_project_toml import PyProjectToml
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
     from collections.abc import Generator
     from collections.abc import Mapping
 
@@ -177,12 +175,6 @@ def configurations(configuration_files: ConfigurationFiles) -> Configurations:
 
 
 @pytest.fixture
-def failed_result() -> Result:
-    """Fixture providing a failed Result for testing."""
-    return Result("test", is_ok=False, message="Test failure message")
-
-
-@pytest.fixture
 def mock_setuptools() -> Setuptools:
     """Fixture providing a real Setuptools object for testing."""
     # Create a temporary pyproject.toml with setuptools configuration
@@ -202,32 +194,6 @@ package-data = {"*" = ["py.typed"]}
     setuptools.packages = ["testpackage"]  # type: ignore[attr-defined]
 
     return setuptools
-
-
-@pytest.fixture
-def mock_setuptools_with_packages() -> Callable[[list[str]], Setuptools]:
-    """Fixture providing a real Setuptools object factory with specific packages."""
-
-    def _mock_setuptools_with_packages(packages: list[str]) -> Setuptools:
-        # Create a temporary pyproject.toml with setuptools configuration
-        content = """[tool.setuptools]
-zip-safe = "false"
-package-data = {"*" = ["py.typed"]}
-"""
-        pyproject_toml = _create_temp_pyproject_toml(content)
-        setuptools = pyproject_toml.setuptools
-
-        # Ensure setuptools is not None (it should never be with valid config)
-        if setuptools is None:
-            msg = "Failed to create setuptools configuration"
-            raise RuntimeError(msg)
-
-        # Set the specific packages for this instance
-        setuptools.packages = packages  # type: ignore[attr-defined]
-
-        return setuptools
-
-    return _mock_setuptools_with_packages
 
 
 @pytest.fixture
@@ -273,87 +239,3 @@ setup(
         # Clean up - remove the file after test
         if setup_py_path.exists():
             setup_py_path.unlink()
-
-
-@pytest.fixture
-def mock_py_project_toml_with_typing_classifier() -> PyProjectToml:
-    """Fixture providing a real pyproject.toml with 'Typing :: Typed' classifier."""
-    content = """[project]
-name = "test"
-version = "0.1.0"
-description = "Test project"
-readme = "README.md"
-requires-python = ">=3.9"
-classifiers = [
-    "Development Status :: 4 - Beta",
-    "Typing :: Typed"
-]
-"""
-    return _create_temp_pyproject_toml(content)
-
-
-@pytest.fixture
-def mock_py_project_toml_without_typing_classifier() -> PyProjectToml:
-    """Fixture providing a real pyproject.toml without 'Typing :: Typed' classifier."""
-    content = """[project]
-name = "test"
-version = "0.1.0"
-description = "Test project"
-readme = "README.md"
-requires-python = ">=3.9"
-classifiers = [
-    "Development Status :: 4 - Beta",
-    "License :: OSI Approved"
-]
-"""
-    return _create_temp_pyproject_toml(content)
-
-
-@pytest.fixture
-def mock_py_project_toml_empty_classifiers() -> PyProjectToml:
-    """Fixture providing a real pyproject.toml with empty classifiers list."""
-    content = """[project]
-name = "test"
-version = "0.1.0"
-description = "Test project"
-readme = "README.md"
-requires-python = ">=3.9"
-classifiers = []
-"""
-    return _create_temp_pyproject_toml(content)
-
-
-@pytest.fixture
-def mock_py_project_toml_non_list_classifiers() -> PyProjectToml:
-    """Fixture providing a real pyproject.toml with non-list classifiers."""
-    content = """[project]
-name = "test"
-version = "0.1.0"
-description = "Test project"
-readme = "README.md"
-requires-python = ">=3.9"
-classifiers = "not-a-list"
-"""
-    return _create_temp_pyproject_toml(content)
-
-
-@pytest.fixture
-def mock_py_project_toml_no_project() -> PyProjectToml:
-    """Fixture providing a real pyproject.toml with no project section."""
-    content = """[tool.setuptools]
-zip-safe = "false"
-"""
-    return _create_temp_pyproject_toml(content)
-
-
-@pytest.fixture
-def mock_py_project_toml_no_classifiers() -> PyProjectToml:
-    """Fixture providing a real pyproject.toml with no classifiers field."""
-    content = """[project]
-name = "test"
-version = "0.1.0"
-description = "Test project"
-readme = "README.md"
-requires-python = ">=3.9"
-"""
-    return _create_temp_pyproject_toml(content)
