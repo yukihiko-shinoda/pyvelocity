@@ -43,8 +43,10 @@ class RuffLint:
     """
 
     DEFAULT_SELECT: ClassVar[tuple[str, ...]] = RUFF_DEFAULT_RULES
+    DEFAULT_FIXABLE: ClassVar[tuple[str, ...]] = (RuleSelection.SELECTOR_ALL,)
     UNUSED_NOQA: ClassVar[str] = "RUF100"
     UNKNOWN_RULE_IN_NOQA: ClassVar[str] = "RUF102"
+    UNSORTED_IMPORTS: ClassVar[str] = "I001"
 
     def __init__(self, config: Mapping[str, Any]) -> None:
         self.config = config
@@ -55,6 +57,14 @@ class RuffLint:
             self.get("extend-ignore"),
         )
         self.rule_selection = options.to_selection(self.DEFAULT_SELECT)
+        # Ruff resolves which rules `--fix` fixes in the same way as which rules it runs.
+        fix_options = RuleOptions(
+            self.get("fixable"),
+            self.get("extend-fixable"),
+            self.get("unfixable"),
+            self.get("extend-unfixable"),
+        )
+        self.fix_selection = fix_options.to_selection(self.DEFAULT_FIXABLE)
         # Rule codes unsupported by Ruff whose suppression comments Ruff keeps.
         self.external = split_codes(self.get("external"))
         # `preview` in `[tool.ruff]` isn't deprecated but applies to the formatter as well.
@@ -86,6 +96,10 @@ class RuffLint:
         if self.convention is not None:
             return False
         return any(self.enables(code) for code in RUFF_RULES_DISABLED_BY_CONVENTION)
+
+    def leaves_imports_unsorted(self) -> bool:
+        """Return whether Ruff reports unsorted imports but its `--fix` doesn't sort them."""
+        return self.enables(self.UNSORTED_IMPORTS) and not self.fix_selection.is_enabled(self.UNSORTED_IMPORTS)
 
     def get(self, name: str) -> object:
         """Return the option in `[tool.ruff.lint]`, falling back to the one in `[tool.ruff]`, spelled either way."""
