@@ -57,6 +57,7 @@ packages = ["pyvelocity"]
 
 [tool.docformatter]
 recursive = true
+black = true
 wrap-descriptions = 119
 wrap-summaries = 119
 

@@ -20,11 +20,20 @@ class Docformatter(Section):
         "wrap-descriptions",
         "wrap-summaries",
         "recursive",
+        "black",
     ]
     wrap_descriptions: ConfigurationFileParameter[int | None]
     wrap_summaries: ConfigurationFileParameter[int | None]
     recursive: ConfigurationFileParameter[bool | str | None]
+    black: ConfigurationFileParameter[bool | str | None]
 
     def is_recursive(self) -> bool:
+        return self.is_true(self.recursive)
+
+    def is_black_compatible(self) -> bool:
+        return self.is_true(self.black)
+
+    @staticmethod
+    def is_true(parameter: ConfigurationFileParameter[bool | str | None]) -> bool:
         # docformatter compares options as strings ignoring case, so that it accepts "true" as well.
-        return str(self.recursive.value).lower() == "true"
+        return str(parameter.value).lower() == "true"
