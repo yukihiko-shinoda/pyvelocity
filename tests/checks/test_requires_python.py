@@ -79,16 +79,19 @@ class TestRequiresPythonVersionLogic:
         ("requires_python_spec", "expected_supports_latest"),
         [
             # Should support 3.15
+            ("~=3.14", True),
             (">=3.8", True),
             (">=3.15", True),
             (">=3.8,<4.0", True),
             ("~=3.15", True),
-            ("3.15", True),
+            (">=3.8,!=3.14.*", True),
             # Should not support 3.15
             (">=3.16", False),
             (">=3.8,<3.15", False),
-            ("~=3.14", False),
-            ("3.14", False),
+            ("~=3.14.0", False),
+            (">=3.8,!=3.15.*", False),
+            # Invalid without an operator
+            ("3.15", False),
             ("invalid", False),
         ],
     )
@@ -105,12 +108,9 @@ class TestRequiresPythonVersionLogic:
     @pytest.mark.parametrize(
         ("requires_python_spec", "expected_supports_latest"),
         [
-            # Test case triggering line 58: >= present but regex doesn't match in _check_greater_equal_support
             (">=invalid", False),
-            # Test case triggering line 73: no < match found in _check_upper_bound_support
-            # Creates a spec with < but invalid format that doesn't match regex
-            (">=3.8,<invalid", True),
-            # Test case triggering line 82: ~= present but regex doesn't match in _check_compatible_release_support
+            # A partly invalid specification is invalid as a whole
+            (">=3.8,<invalid", False),
             ("~=invalid", False),
         ],
     )
@@ -119,7 +119,7 @@ class TestRequiresPythonVersionLogic:
         *,
         expected_supports_latest: bool,
     ) -> None:
-        """Test edge cases by calling public method that triggers protected method paths."""
+        """Test that invalid specifications don't support the latest version."""
         requires_python_check = RequiresPython(None, None)  # type: ignore[arg-type]
         result = requires_python_check.supports_latest_python(requires_python_spec)
         assert result is expected_supports_latest
