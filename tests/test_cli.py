@@ -71,6 +71,8 @@ def test_echo_success_in_subprocess(temp_setup_py: Path) -> None:
                 'Disable it by adding "line-too-long" to disable in [tool.pylint]\n'
                 "Flake8 E501 is enabled although B950 in flake8-bugbear checks line length. "
                 'Disable it by adding "E501" to extend_ignore in [tool.flake8]\n'
+                "Ruff replaces isort, Black, autoflake, and pydocstyle. "
+                "Migrate to Ruff, and remove: [tool.isort], [tool.black]\n"
                 'Ruff C901 in mccabe is not enabled. Enable it by adding "C90" to extend-select in [tool.ruff.lint], '
                 "and set max-complexity in [tool.ruff.lint.mccabe] if needed\n"
                 "Python version classifiers don't match requires-python '>=3.5': missing classifiers: "

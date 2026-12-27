@@ -40,6 +40,27 @@ This check expects flake8-bugbear's B950 to check line length, so it also report
 - Flake8 checks E501, which duplicates B950 (Flake8 checks E501 by default, so `extend_ignore = ["E501"]` in
   `[tool.flake8]` is needed)
 
+#### `ruff-migration`
+
+Ensures that the following all tools are migrated to Ruff, which has fully replaced them. Using them together with
+Ruff doubles settings to maintain, and lets their results conflict:
+
+- isort
+- Black
+- autoflake
+- pydocstyle
+
+This check reports each of their sections left in `pyproject.toml`, such as `[tool.black]`. To migrate, remove
+the sections, and run the following all commands of Ruff instead:
+
+| Tool | Ruff's command |
+| --- | --- |
+| isort | `ruff check --fix` with I001 enabled, as it is by default |
+| Black | `ruff format` |
+| autoflake | `ruff check --fix` with F401 enabled, as it is by default |
+| autoflake with `--remove-unused-variables` | `ruff check --fix --unsafe-fixes` with F841 enabled, as it is by default |
+| pydocstyle | `ruff check` with `D` enabled by `extend-select`, and `convention` set in `[tool.ruff.lint.pydocstyle]` |
+
 #### `ruff-external`
 
 Ensures that Ruff keeps the `# noqa` comments for rules that only Flake8 plugins check. Ruff removes such comments

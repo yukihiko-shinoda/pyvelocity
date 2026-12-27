@@ -39,6 +39,7 @@ class PyProjectToml(ConfigurationFile):
         parsed_toml = tomllib.loads(path_py_project_toml.read_text(encoding="utf-8"))
         node_tool = "tool"
         tool = parsed_toml.get(node_tool, {})
+        self.tool_names = frozenset(tool)
         self.bandit = PyProjectTomlSectionFactory.create(self, node_tool, Bandit, tool)
         self.black = PyProjectTomlSectionFactory.create(self, node_tool, Black, tool)
         self.coverage = PyProjectTomlSectionFactory.create(self, node_tool, Coverage, tool)
