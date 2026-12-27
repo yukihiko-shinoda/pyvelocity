@@ -13,7 +13,6 @@ from pyvelocity.configurations.files.aggregation import ConfigurationFiles
 
 @dataclass
 class Result:
-    # Reason: No problem. pylint: disable=invalid-name
     id: str
     is_ok: bool
     message: str
