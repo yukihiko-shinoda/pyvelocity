@@ -3,6 +3,7 @@
 """Implements aggregation of tools."""
 
 from pyvelocity.configurations.files.aggregation import ConfigurationFiles
+from pyvelocity.configurations.tools.bandit import Bandit
 from pyvelocity.configurations.tools.black import Black
 from pyvelocity.configurations.tools.docformatter import Docformatter
 from pyvelocity.configurations.tools.flake8 import Flake8
@@ -12,11 +13,15 @@ from pyvelocity.configurations.tools.pyvelocity import Pyvelocity
 from pyvelocity.configurations.tools.ruff import Ruff
 
 
-# Reason: Aggregation class. pylint: disable=too-few-public-methods
+# Reason: Pylint asks to group the attributes, although each of them is an independent supported tool:
+# - too-many-instance-attributes / R0902 - Pylint documentation
+#   https://pylint.readthedocs.io/en/stable/user_guide/messages/refactor/too-many-instance-attributes.html
+# pylint: disable-next=too-many-instance-attributes
 class Configurations:
     """Aggregation of tools."""
 
     def __init__(self, configuration_files: ConfigurationFiles) -> None:
+        self.bandit = Bandit(configuration_files)
         self.black = Black(configuration_files)
         self.docformatter = Docformatter(configuration_files)
         self.flake8 = Flake8(configuration_files)

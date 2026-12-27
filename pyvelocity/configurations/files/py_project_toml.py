@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 from pyvelocity.configurations.files import ConfigurationFile
+from pyvelocity.configurations.files.sections.bandit import Bandit
 from pyvelocity.configurations.files.sections.black import Black
 from pyvelocity.configurations.files.sections.docformatter import Docformatter
 from pyvelocity.configurations.files.sections.factory import PyProjectTomlSectionFactory
@@ -36,6 +37,7 @@ class PyProjectToml(ConfigurationFile):
         parsed_toml = tomllib.loads(path_py_project_toml.read_text(encoding="utf-8"))
         node_tool = "tool"
         tool = parsed_toml.get(node_tool, {})
+        self.bandit = PyProjectTomlSectionFactory.create(self, node_tool, Bandit, tool)
         self.black = PyProjectTomlSectionFactory.create(self, node_tool, Black, tool)
         self.docformatter = PyProjectTomlSectionFactory.create(self, node_tool, Docformatter, tool)
         self.flake8 = PyProjectTomlSectionFactory.create(self, node_tool, Flake8, tool)

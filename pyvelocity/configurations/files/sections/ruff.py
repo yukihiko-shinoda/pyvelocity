@@ -12,6 +12,7 @@ from typing import ClassVar
 from pyvelocity.configurations.files.sections import ConfigurationFileParameter
 from pyvelocity.configurations.files.sections import Section
 from pyvelocity.configurations.files.sections.factory import SectionFactory
+from pyvelocity.configurations.files.sections.path_patterns import PathPattern
 from pyvelocity.configurations.files.sections.ruff_rules import RUFF_DEFAULT_RULES
 from pyvelocity.configurations.files.sections.ruff_rules import RUFF_PREVIEW_PLUGIN_RULES
 from pyvelocity.configurations.files.sections.ruff_rules import RUFF_RULES_DISABLED_BY_CONVENTION
@@ -47,6 +48,7 @@ class RuffLint:
     UNUSED_NOQA: ClassVar[str] = "RUF100"
     UNKNOWN_RULE_IN_NOQA: ClassVar[str] = "RUF102"
     UNSORTED_IMPORTS: ClassVar[str] = "I001"
+    ASSERT: ClassVar[str] = "S101"
 
     def __init__(self, config: Mapping[str, Any]) -> None:
         self.config = config
@@ -104,6 +106,28 @@ class RuffLint:
     def leaves_imports_unsorted(self) -> bool:
         """Return whether Ruff reports unsorted imports but its `--fix` doesn't sort them."""
         return self.sorts_imports and not self.fix_selection.is_enabled(self.UNSORTED_IMPORTS)
+
+    def reports_assert_in_tests(self) -> bool:
+        """Return whether Ruff reports `assert` in test files."""
+        return self.enables(self.ASSERT) and not self.excludes_tests() and not self.ignores_in_tests(self.ASSERT)
+
+    def excludes_tests(self) -> bool:
+        # `exclude` in `[tool.ruff.lint]` and the one in `[tool.ruff]` are different options, and both apply.
+        lint_exclude = self.get_table("lint").get("exclude", [])
+        patterns = [*lint_exclude, *self.config.get("exclude", []), *self.config.get("extend-exclude", [])]
+        return any(PathPattern(pattern).names_tests for pattern in patterns)
+
+    def ignores_in_tests(self, code: str) -> bool:
+        """Return whether Ruff ignores the rule in test files by `per-file-ignores`."""
+        per_file_ignores = [
+            *self.get_table("per-file-ignores").items(),
+            *self.get_table("extend-per-file-ignores").items(),
+        ]
+        return any(
+            PathPattern(pattern).matches_test_files()
+            and RuleSelection.specificity(split_codes(codes), code) > RuleSelection.NOT_MATCHED
+            for pattern, codes in per_file_ignores
+        )
 
     def get_table(self, name: str) -> dict[str, Any]:
         """Return the table of options of a plugin, such as isort, or an empty one when it isn't set."""
