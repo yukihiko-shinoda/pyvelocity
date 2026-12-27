@@ -11,6 +11,7 @@ from pyvelocity.checks.classifiers import Classifiers
 from pyvelocity.checks.docformatter_black import DocformatterBlack
 from pyvelocity.checks.docformatter_recursive import DocformatterRecursive
 from pyvelocity.checks.flake8_black import Flake8Black
+from pyvelocity.checks.flake8_import_sorting import Flake8ImportSorting
 from pyvelocity.checks.keywords import Keywords
 from pyvelocity.checks.legacy_setup_files import LegacySetupFiles
 from pyvelocity.checks.line_length import LineLength
@@ -19,6 +20,7 @@ from pyvelocity.checks.requires_python import RequiresPython
 from pyvelocity.checks.ruff_complexity import RuffComplexity
 from pyvelocity.checks.ruff_external import RuffExternal
 from pyvelocity.checks.ruff_fixable_import_sorting import RuffFixableImportSorting
+from pyvelocity.checks.ruff_force_single_line import RuffForceSingleLine
 from pyvelocity.checks.ruff_pydocstyle_convention import RuffPydocstyleConvention
 from pyvelocity.checks.typed import Typed
 from pyvelocity.checks.using_py_project_toml import UsingPyProjectToml
@@ -57,6 +59,8 @@ class Checks:
             DocformatterRecursive,
             DocformatterBlack,
             Flake8Black,
+            RuffForceSingleLine,
+            Flake8ImportSorting,
             Readme,
             RequiresPython,
             Classifiers,

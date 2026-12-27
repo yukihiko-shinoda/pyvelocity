@@ -118,6 +118,29 @@ section and either of the following sections:
 - `[tool.black]`
 - `[tool.ruff]`
 
+#### `ruff-force-single-line`
+
+Ensures that Ruff imports one name per line by `force-single-line = true` in `[tool.ruff.lint.isort]`, when H301 in
+Openstack/hacking, a Flake8 plugin, requires it. Without it, Ruff's import sorting (I001) combines imports from the
+same module into one line, which H301 reports. To allow multiple names per line instead, add `"H301"` to
+`extend_ignore` in `[tool.flake8]`.
+
+This check applies only when `pyproject.toml` satisfies the following all conditions:
+
+- It has a `[tool.ruff]` section, and Ruff enables I001, as it does by default
+- It has a `[tool.flake8]` section, and Flake8 doesn't ignore H301
+
+pyvelocity doesn't detect whether hacking is installed, so add `"H301"` to `extend_ignore`, or this check to `filter`,
+when your project doesn't use it.
+
+#### `flake8-import-sorting`
+
+Ensures that Flake8 leaves import sorting to Ruff by ignoring H306 (imports in alphabetical order) in
+Openstack/hacking, a Flake8 plugin. H306 sorts imports in a different order from Ruff's import sorting (I001), so it
+reports imports that Ruff sorted. Add `"H306"` to `extend_ignore` in `[tool.flake8]`.
+
+This check applies under the same conditions as `ruff-force-single-line`, with H306 instead of H301.
+
 #### `using-py-project-toml`
 
 Verifies that your project uses `pyproject.toml` for configuration instead of legacy files.

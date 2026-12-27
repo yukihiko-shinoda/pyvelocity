@@ -73,3 +73,21 @@ class TestRuleOptions:
     def test_to_selection(options: RuleOptions, *, expected: bool) -> None:
         """Tests that select and ignore are each combined with their extend- counterparts."""
         assert options.to_selection(["E4", "E7", "E9", "F"]).is_enabled("E501") == expected
+
+    @staticmethod
+    @pytest.mark.parametrize(
+        ("options", "expected"),
+        [
+            (RuleOptions(None, None, None, None), True),
+            # Any ignored prefix disables a rule selected only by default, however short it is.
+            (RuleOptions(None, None, ["I"], None), False),
+            (RuleOptions(None, None, None, ["ALL"]), False),
+            (RuleOptions(None, ["C90"], ["I"], None), False),
+            # A longer prefix selected explicitly wins.
+            (RuleOptions(["I001"], None, ["I"], None), True),
+            (RuleOptions(None, ["I001"], ["I"], None), True),
+        ],
+    )
+    def test_to_selection_of_default_rule(options: RuleOptions, *, expected: bool) -> None:
+        """Tests that a rule selected by default is resolved as Ruff 0.17.8 does."""
+        assert options.to_selection(["F401", "I001"]).is_enabled("I001") == expected

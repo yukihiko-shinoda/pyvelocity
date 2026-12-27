@@ -69,8 +69,12 @@ class RuffLint:
         self.external = split_codes(self.get("external"))
         # `preview` in `[tool.ruff]` isn't deprecated but applies to the formatter as well.
         self.preview = self.get("preview") is True
-        pydocstyle = self.get("pydocstyle")
-        self.convention = pydocstyle.get("convention") if isinstance(pydocstyle, dict) else None
+        self.convention = self.get_table("pydocstyle").get("convention")
+        self.forces_single_line = self.get_table("isort").get("force-single-line") is True
+
+    @property
+    def sorts_imports(self) -> bool:
+        return self.enables(self.UNSORTED_IMPORTS)
 
     def enables(self, code: str) -> bool:
         return self.rule_selection.is_enabled(code)
@@ -99,7 +103,12 @@ class RuffLint:
 
     def leaves_imports_unsorted(self) -> bool:
         """Return whether Ruff reports unsorted imports but its `--fix` doesn't sort them."""
-        return self.enables(self.UNSORTED_IMPORTS) and not self.fix_selection.is_enabled(self.UNSORTED_IMPORTS)
+        return self.sorts_imports and not self.fix_selection.is_enabled(self.UNSORTED_IMPORTS)
+
+    def get_table(self, name: str) -> dict[str, Any]:
+        """Return the table of options of a plugin, such as isort, or an empty one when it isn't set."""
+        table = self.get(name)
+        return table if isinstance(table, dict) else {}
 
     def get(self, name: str) -> object:
         """Return the option in `[tool.ruff.lint]`, falling back to the one in `[tool.ruff]`, spelled either way."""
