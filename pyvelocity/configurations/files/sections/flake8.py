@@ -26,8 +26,6 @@ class Flake8(Section):
         "ignore",
         "extend-ignore",
     ]
-    # flake8 selects error codes by prefix, and B950 stays disabled unless it is selected explicitly.
-    CODES_SELECTING_B950: ClassVar[frozenset[str]] = frozenset({"B9", "B95", "B950"})
     # Flake8 selects every rule unless `select` restricts them.
     DEFAULT_SELECT: ClassVar[tuple[str, ...]] = (RuleSelection.SELECTOR_ALL,)
     _max_line_length: ConfigurationFileParameter[str | None]
@@ -44,9 +42,8 @@ class Flake8(Section):
             None if self._max_line_length.value is None else int(self._max_line_length.value),
         )
 
-    def selects_b950(self) -> bool:
-        codes = split_codes(self._select.value) + split_codes(self._extend_select.value)
-        return not self.CODES_SELECTING_B950.isdisjoint(codes)
+    def explicit_select(self) -> list[str]:
+        return split_codes(self._select.value) + split_codes(self._extend_select.value)
 
     def rule_selection(self) -> RuleSelection:
         """Return the rules selected and ignored, resolved from the options as Flake8 does."""

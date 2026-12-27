@@ -16,6 +16,11 @@ from pyvelocity.configurations.files.sections.rule_codes import split_codes
 
 
 @dataclass
+# Reason: Splitting the fields, one per option of [tool.ruff], would break SectionFactory, which fills them in the
+# order of LIST_PARAMETER_NAME:
+# - too-many-instance-attributes / R0902 - Pylint documentation
+#   https://pylint.readthedocs.io/en/stable/user_guide/messages/refactor/too-many-instance-attributes.html
+# pylint: disable-next=too-many-instance-attributes
 class Ruff(Section):
     """Section of Ruff.
 
@@ -32,6 +37,7 @@ class Ruff(Section):
         "ignore",
         "extend-ignore",
         "external",
+        "preview",
     ]
     # Ruff's default selection, which doesn't include E501.
     DEFAULT_SELECT: ClassVar[tuple[str, ...]] = ("E4", "E7", "E9", "F")
@@ -42,6 +48,7 @@ class Ruff(Section):
     _ignore: ConfigurationFileParameter[object]
     _extend_ignore: ConfigurationFileParameter[object]
     _external: ConfigurationFileParameter[object]
+    _preview: ConfigurationFileParameter[object]
 
     def rule_selection(self) -> RuleSelection:
         """Return the rules selected and ignored, resolved from the options as Ruff does."""
@@ -57,6 +64,10 @@ class Ruff(Section):
         """Return the rule codes unsupported by Ruff whose `# noqa` comments Ruff keeps."""
         return split_codes(self.get_rule_option("external"))
 
+    def preview(self) -> bool:
+        """Return whether Ruff runs the rules in preview, by `lint.preview` or else `preview` in `[tool.ruff]`."""
+        return self.get_rule_option("preview") is True
+
     def get_rule_option(self, name: str) -> object:
         """Return the option in `[tool.ruff.lint]`, falling back to its deprecated form in `[tool.ruff]`."""
         lint = self._lint.value if isinstance(self._lint.value, dict) else {}
@@ -69,5 +80,6 @@ class Ruff(Section):
             "ignore": self._ignore,
             "extend-ignore": self._extend_ignore,
             "external": self._external,
+            "preview": self._preview,
         }
         return top_level[name].value

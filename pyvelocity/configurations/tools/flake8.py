@@ -30,7 +30,7 @@ class Flake8(Tool):
         )
         # Flake8 is regarded as used only when pyproject.toml has its section.
         self.is_configured = False
-        self.selects_b950 = False
+        self.explicit_select: list[str] = []
         self.rule_selection = RuleSelection(flake8.Flake8.DEFAULT_SELECT, [])
         if configuration_files.py_project_toml:
             self.overwrite(configuration_files.py_project_toml.flake8)
@@ -42,5 +42,14 @@ class Flake8(Tool):
         self.is_configured = True
         if is_not_none_value(section_flake8.max_line_length):
             self.max_line_length = section_flake8.max_line_length
-        self.selects_b950 = section_flake8.selects_b950()
+        self.explicit_select = section_flake8.explicit_select()
         self.rule_selection = section_flake8.rule_selection()
+
+    def selects_opinionated(self, code: str) -> bool:
+        # flake8-bugbear emits its opinionated B9 warnings only when `select` or `extend_select` names a prefix of
+        # their code at least 2 characters long, such as B9, unlike the other warnings, which Flake8 selects.
+        return any(code[:end] in self.explicit_select for end in range(2, len(code) + 1))
+
+    @property
+    def selects_b950(self) -> bool:
+        return self.selects_opinionated("B950")
