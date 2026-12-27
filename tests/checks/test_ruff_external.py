@@ -26,21 +26,28 @@ class TestRuffExternal:
         ("ruff_external_py_project_toml", "expect_message"),
         [
             pytest.param({}, "", id="all-external"),
-            # Ruff's default selection includes neither RUF100 nor RUF102, so no suppression comment is removed.
-            pytest.param({"tool.ruff.lint": ("external = []",)}, "", id="ruff-noqa-rules-disabled"),
+            pytest.param({"tool.ruff.lint": ('select = ["E"]', "external = []")}, "", id="ruff-noqa-rules-disabled"),
+            # Ruff's default selection includes RUF100 but not RUF102.
+            pytest.param(
+                {"tool.ruff.lint": ("external = []",)},
+                MESSAGE_PREFIX + CODES_PREVIEW + MESSAGE_SUFFIX,
+                id="ruff-default-selection",
+            ),
             pytest.param({"tool.flake8": None, "tool.ruff.lint": ('select = ["ALL"]',)}, "", id="flake8-not-used"),
             pytest.param(
                 {"tool.ruff.lint": ('select = ["ALL"]',)},
                 MESSAGE_PREFIX + CODES_PREVIEW + ', "B950", "DUO", "H"' + MESSAGE_SUFFIX,
                 id="external-missing",
             ),
+            # select, not extend-select, enables only one of RUF100 and RUF102, since the default selection includes
+            # RUF100.
             pytest.param(
-                {"tool.ruff.lint": ('extend-select = ["RUF100"]', "external = []")},
+                {"tool.ruff.lint": ('select = ["RUF100"]', "external = []")},
                 MESSAGE_PREFIX + CODES_PREVIEW + MESSAGE_SUFFIX,
                 id="ruff-unused-noqa-only",
             ),
             pytest.param(
-                {"tool.ruff.lint": ('extend-select = ["RUF102"]', "external = []")},
+                {"tool.ruff.lint": ('select = ["RUF102"]', "external = []")},
                 MESSAGE_PREFIX + '"B950", "DUO", "H"' + MESSAGE_SUFFIX,
                 id="ruff-unknown-rule-in-noqa-only",
             ),
