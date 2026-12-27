@@ -38,12 +38,19 @@ class Docformatter(Tool):
             ConfigurationFileParameter.NAME_TOOL_DEFAULT + " wrap summaries",
             79,
         )
+        # docformatter is regarded as used only when pyproject.toml has its section.
+        self.is_configured = False
+        self.is_recursive = False
         if configuration_files.py_project_toml:
             self.overwrite(configuration_files.py_project_toml.docformatter)
 
     def overwrite(self, section_docformatter: docformatter.Docformatter | None) -> None:
-        if section_docformatter:
-            if is_not_none_value(section_docformatter.wrap_descriptions):
-                self.wrap_descriptions = section_docformatter.wrap_descriptions
-            if is_not_none_value(section_docformatter.wrap_summaries):
-                self.wrap_summaries = section_docformatter.wrap_summaries
+        """Overwrite the defaults by the section, which also marks docformatter as used."""
+        if not section_docformatter:
+            return
+        self.is_configured = True
+        self.is_recursive = section_docformatter.is_recursive()
+        if is_not_none_value(section_docformatter.wrap_descriptions):
+            self.wrap_descriptions = section_docformatter.wrap_descriptions
+        if is_not_none_value(section_docformatter.wrap_summaries):
+            self.wrap_summaries = section_docformatter.wrap_summaries

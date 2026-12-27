@@ -88,6 +88,12 @@ reordering. Ruff fixes every rule by default, so this check reports only when `f
 out `"I"` or `unfixable` contains it. This check applies only when `pyproject.toml` has a `[tool.ruff]` section and
 Ruff enables I001, as it does by default.
 
+#### `docformatter-recursive`
+
+Ensures that `recursive = true` is set in `[tool.docformatter]`. Without it, docformatter silently formats nothing
+when a directory is given, such as `docformatter --in-place src`. This check applies only when `pyproject.toml` has a
+`[tool.docformatter]` section.
+
 #### `using-py-project-toml`
 
 Verifies that your project uses `pyproject.toml` for configuration instead of legacy files.
