@@ -16,6 +16,7 @@ from pyvelocity.checks.flake8_import_sorting import Flake8ImportSorting
 from pyvelocity.checks.keywords import Keywords
 from pyvelocity.checks.legacy_setup_files import LegacySetupFiles
 from pyvelocity.checks.line_length import LineLength
+from pyvelocity.checks.mypy_strict import MypyStrict
 from pyvelocity.checks.readme import Readme
 from pyvelocity.checks.requires_python import RequiresPython
 from pyvelocity.checks.ruff_assert_in_tests import RuffAssertInTests
@@ -65,6 +66,7 @@ class Checks:
             Flake8ImportSorting,
             RuffAssertInTests,
             BanditAssertInTests,
+            MypyStrict,
             Readme,
             RequiresPython,
             Classifiers,

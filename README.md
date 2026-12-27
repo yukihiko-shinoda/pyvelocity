@@ -172,6 +172,11 @@ that matches paths of files, such as `*/test_*.py`, and also passes in any of th
 - `skips` in `[tool.bandit]` contains B101
 - `tests` in `[tool.bandit]`, which lists the checks to run, doesn't contain B101
 
+#### `mypy-strict`
+
+Ensures that `strict = true` is set in `[tool.mypy]`, which catches type bugs before the codebase grows. This check
+applies only when `pyproject.toml` has a `[tool.mypy]` section.
+
 #### `using-py-project-toml`
 
 Verifies that your project uses `pyproject.toml` for configuration instead of legacy files.
