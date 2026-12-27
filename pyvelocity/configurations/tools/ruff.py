@@ -28,6 +28,8 @@ class Ruff(Tool):
             ConfigurationFileParameter.NAME_TOOL_DEFAULT + " line-length",
             88,
         )
+        # Ruff is regarded as used only when pyproject.toml has its section.
+        self.is_configured = False
         self.rule_selection = RuleSelection(ruff.Ruff.DEFAULT_SELECT, [])
         self.external: list[str] = []
         self.preview = False
@@ -38,6 +40,7 @@ class Ruff(Tool):
         """Overwrite the defaults by the section."""
         if not section_ruff:
             return
+        self.is_configured = True
         if is_not_none_value(section_ruff.line_length):
             self.line_length = section_ruff.line_length
         self.rule_selection = section_ruff.rule_selection()

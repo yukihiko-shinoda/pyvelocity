@@ -66,6 +66,13 @@ all codes missing from `external`, when Flake8 doesn't ignore it and the rule ab
 
 Which rules are in preview, and which rules Ruff enables by default, follow Ruff 0.17.8.
 
+#### `ruff-complexity`
+
+Ensures that Ruff checks the complexity of functions by C901 (mccabe), which prompts splitting complex functions
+early. Ruff doesn't enable C901 by default, so add `"C90"` to `extend-select` in `[tool.ruff.lint]` (or use
+`select = ["ALL"]`). This check applies only when `pyproject.toml` has a `[tool.ruff]` section, and leaves
+`max-complexity` in `[tool.ruff.lint.mccabe]` to the project, since the right value differs per project.
+
 #### `using-py-project-toml`
 
 Verifies that your project uses `pyproject.toml` for configuration instead of legacy files.
