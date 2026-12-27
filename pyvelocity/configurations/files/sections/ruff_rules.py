@@ -9,6 +9,33 @@ RUFF_VERSION = "0.17.8"
 # Codes of Flake8 plugins that Ruff implements only in preview, taken from `ruff rule <code>`. The other codes the
 # ruff-external check covers are regarded as unimplemented by Ruff.
 RUFF_PREVIEW_PLUGIN_RULES: frozenset[str] = frozenset({"B043", "B901", "B903", "B909"})
+# Codes of pydocstyle rules that any of `convention` in `lint.pydocstyle` disables, taken from the difference of
+# `linter.rules.enabled` that `ruff check --show-settings` lists for `select = ["D"]` with and without each convention.
+# D203 and D213 are missing, since Ruff disables them for D211 and D212 they conflict with, regardless of convention.
+RUFF_RULES_DISABLED_BY_CONVENTION: frozenset[str] = frozenset(
+    {
+        "D107",
+        "D204",
+        "D212",
+        "D214",
+        "D215",
+        "D400",
+        "D401",
+        "D402",
+        "D404",
+        "D405",
+        "D406",
+        "D407",
+        "D408",
+        "D409",
+        "D410",
+        "D411",
+        "D413",
+        "D415",
+        "D416",
+        "D417",
+    },
+)
 # Ruff selects a curated set of rules by default, which code prefixes can't express, so every code is listed, taken
 # from `linter.rules.enabled` that `ruff check --show-settings` lists for an empty `[tool.ruff]` section.
 # One code per line, since Ruff's SIM905 rejects splitting a string of the codes, and so that updating the list

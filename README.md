@@ -73,6 +73,14 @@ early. Ruff doesn't enable C901 by default, so add `"C90"` to `extend-select` in
 `select = ["ALL"]`). This check applies only when `pyproject.toml` has a `[tool.ruff]` section, and leaves
 `max-complexity` in `[tool.ruff.lint.mccabe]` to the project, since the right value differs per project.
 
+#### `ruff-pydocstyle-convention`
+
+Ensures that Ruff checks docstrings by a convention, such as `convention = "google"` in
+`[tool.ruff.lint.pydocstyle]`, which keeps docstring style uniform. Without a convention, Ruff runs pydocstyle rules
+of different docstring styles together. This check applies only when `pyproject.toml` has a `[tool.ruff]` section and
+Ruff enables any pydocstyle rule that a convention would disable (e.g. by `select = ["ALL"]`), and leaves which
+convention to use to the project. Which rules a convention disables follows Ruff 0.17.8.
+
 #### `using-py-project-toml`
 
 Verifies that your project uses `pyproject.toml` for configuration instead of legacy files.

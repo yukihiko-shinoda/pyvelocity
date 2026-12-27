@@ -14,6 +14,7 @@ from pyvelocity.configurations.files.sections import Section
 from pyvelocity.configurations.files.sections.factory import SectionFactory
 from pyvelocity.configurations.files.sections.ruff_rules import RUFF_DEFAULT_RULES
 from pyvelocity.configurations.files.sections.ruff_rules import RUFF_PREVIEW_PLUGIN_RULES
+from pyvelocity.configurations.files.sections.ruff_rules import RUFF_RULES_DISABLED_BY_CONVENTION
 from pyvelocity.configurations.files.sections.rule_codes import RuleOptions
 from pyvelocity.configurations.files.sections.rule_codes import RuleSelection
 from pyvelocity.configurations.files.sections.rule_codes import split_codes
@@ -58,6 +59,8 @@ class RuffLint:
         self.external = split_codes(self.get("external"))
         # `preview` in `[tool.ruff]` isn't deprecated but applies to the formatter as well.
         self.preview = self.get("preview") is True
+        pydocstyle = self.get("pydocstyle")
+        self.convention = pydocstyle.get("convention") if isinstance(pydocstyle, dict) else None
 
     def enables(self, code: str) -> bool:
         return self.rule_selection.is_enabled(code)
@@ -77,6 +80,12 @@ class RuffLint:
     def keeps_noqa_of(self, code: str) -> bool:
         # `external` lists code prefixes, the same as `select`.
         return RuleSelection.specificity(self.external, code) > RuleSelection.NOT_MATCHED
+
+    def lacks_convention(self) -> bool:
+        """Return whether pydocstyle rules that a docstring convention would disable run without any convention."""
+        if self.convention is not None:
+            return False
+        return any(self.enables(code) for code in RUFF_RULES_DISABLED_BY_CONVENTION)
 
     def get(self, name: str) -> object:
         """Return the option in `[tool.ruff.lint]`, falling back to the one in `[tool.ruff]`, spelled either way."""
