@@ -29,3 +29,8 @@ class Configurations:
     def uses_black_style(self) -> bool:
         # Ruff is regarded as a formatter as well, since pyproject.toml doesn't tell whether only its linter is used.
         return self.black.is_configured or self.ruff.is_configured
+
+    def ruff_sorts_imports_reported_by(self, flake8_code: str) -> bool:
+        """Return whether both Ruff and the Flake8 rule of the code check the style of imports."""
+        ruff_sorts_imports = self.ruff.is_configured and self.ruff.lint.sorts_imports
+        return ruff_sorts_imports and self.flake8.is_configured and self.flake8.reports(flake8_code)

@@ -26,19 +26,25 @@ class RuleSelection:
 
     Both Ruff and Flake8 select rules by code prefix and resolve a rule matched by both sides by specificity: the
     longest matching prefix wins, and the ignore side wins a tie. `ALL` matches every rule with the lowest
-    specificity.
+    specificity. Rules selected only by default are resolved as if by `ALL`, so any ignored prefix disables them.
     """
 
     SELECTOR_ALL: ClassVar[str] = "ALL"
     NOT_MATCHED: ClassVar[int] = -1
 
-    def __init__(self, select: Iterable[str], ignore: Iterable[str]) -> None:
+    def __init__(self, select: Iterable[str], ignore: Iterable[str], default: Iterable[str] = ()) -> None:
         self.select = list(select)
         self.ignore = list(ignore)
+        self.default = list(default)
 
     def is_enabled(self, code: str) -> bool:
         # A code matched by neither side has -1 on both sides, so it is not enabled either.
-        return self.specificity(self.select, code) > self.specificity(self.ignore, code)
+        return self.select_specificity(code) > self.specificity(self.ignore, code)
+
+    def select_specificity(self, code: str) -> int:
+        """Return the specificity of the explicit selection, or that of `ALL` when only the default one matches."""
+        is_default = self.specificity(self.default, code) > self.NOT_MATCHED
+        return max(self.specificity(self.select, code), 0 if is_default else self.NOT_MATCHED)
 
     @classmethod
     def specificity(cls, selectors: list[str], code: str) -> int:
@@ -62,6 +68,8 @@ class RuleOptions:
 
     def to_selection(self, default_select: Iterable[str]) -> RuleSelection:
         """Resolve the options, using the linter's default selection when `select` is not set."""
-        select = list(default_select) if self.select is None else split_codes(self.select)
-        select += split_codes(self.extend_select)
-        return RuleSelection(select, split_codes(self.ignore) + split_codes(self.extend_ignore))
+        return RuleSelection(
+            split_codes(self.select) + split_codes(self.extend_select),
+            split_codes(self.ignore) + split_codes(self.extend_ignore),
+            default_select if self.select is None else (),
+        )
