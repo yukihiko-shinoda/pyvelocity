@@ -27,9 +27,15 @@ class Black(Tool):
             ConfigurationFileParameter.NAME_TOOL_DEFAULT + " line length",
             88,
         )
+        # Black is regarded as used only when pyproject.toml has its section.
+        self.is_configured = False
         if configuration_files.py_project_toml:
             self.overwrite(configuration_files.py_project_toml.black)
 
     def overwrite(self, section_black: black.Black | None) -> None:
-        if section_black and is_not_none_value(section_black.line_length):
+        """Overwrite the defaults by the section, which also marks Black as used."""
+        if not section_black:
+            return
+        self.is_configured = True
+        if is_not_none_value(section_black.line_length):
             self.line_length = section_black.line_length

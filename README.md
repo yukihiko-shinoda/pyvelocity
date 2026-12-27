@@ -94,6 +94,30 @@ Ensures that `recursive = true` is set in `[tool.docformatter]`. Without it, doc
 when a directory is given, such as `docformatter --in-place src`. This check applies only when `pyproject.toml` has a
 `[tool.docformatter]` section.
 
+#### `docformatter-black`
+
+Ensures that `black = true` is set in `[tool.docformatter]`. Without it, docformatter undoes the docstring format of
+Black and Ruff, such as the space they add before a docstring that starts with a double quote. This check applies only
+when `pyproject.toml` has a `[tool.docformatter]` section and either of the following sections:
+
+- `[tool.black]`
+- `[tool.ruff]`
+
+#### `flake8-black`
+
+Ensures that Flake8 ignores the following all rules, which report code formatted by Black and Ruff:
+
+| Rule | Code it reports |
+| --- | --- |
+| E203 | Whitespace before `:` in a slice, such as `ham[lower + 1 :]` |
+| E701 | A class with a dummy implementation on one line, such as `class E(Exception): ...` |
+
+Add them to `extend_ignore` in `[tool.flake8]`. This check applies only when `pyproject.toml` has a `[tool.flake8]`
+section and either of the following sections:
+
+- `[tool.black]`
+- `[tool.ruff]`
+
 #### `using-py-project-toml`
 
 Verifies that your project uses `pyproject.toml` for configuration instead of legacy files.

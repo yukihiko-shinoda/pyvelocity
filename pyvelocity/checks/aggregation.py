@@ -8,7 +8,9 @@ from pyvelocity.checks import Check
 from pyvelocity.checks import Result
 from pyvelocity.checks.badges import Badges
 from pyvelocity.checks.classifiers import Classifiers
+from pyvelocity.checks.docformatter_black import DocformatterBlack
 from pyvelocity.checks.docformatter_recursive import DocformatterRecursive
+from pyvelocity.checks.flake8_black import Flake8Black
 from pyvelocity.checks.keywords import Keywords
 from pyvelocity.checks.legacy_setup_files import LegacySetupFiles
 from pyvelocity.checks.line_length import LineLength
@@ -53,6 +55,8 @@ class Checks:
             RuffPydocstyleConvention,
             RuffFixableImportSorting,
             DocformatterRecursive,
+            DocformatterBlack,
+            Flake8Black,
             Readme,
             RequiresPython,
             Classifiers,

@@ -24,3 +24,8 @@ class Configurations:
         self.pylint = Pylint(configuration_files)
         self.pyvelocity = Pyvelocity(configuration_files)
         self.ruff = Ruff(configuration_files)
+
+    @property
+    def uses_black_style(self) -> bool:
+        # Ruff is regarded as a formatter as well, since pyproject.toml doesn't tell whether only its linter is used.
+        return self.black.is_configured or self.ruff.is_configured

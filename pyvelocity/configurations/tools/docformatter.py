@@ -41,6 +41,7 @@ class Docformatter(Tool):
         # docformatter is regarded as used only when pyproject.toml has its section.
         self.is_configured = False
         self.is_recursive = False
+        self.is_black_compatible = False
         if configuration_files.py_project_toml:
             self.overwrite(configuration_files.py_project_toml.docformatter)
 
@@ -50,6 +51,7 @@ class Docformatter(Tool):
             return
         self.is_configured = True
         self.is_recursive = section_docformatter.is_recursive()
+        self.is_black_compatible = section_docformatter.is_black_compatible()
         if is_not_none_value(section_docformatter.wrap_descriptions):
             self.wrap_descriptions = section_docformatter.wrap_descriptions
         if is_not_none_value(section_docformatter.wrap_summaries):
