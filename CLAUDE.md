@@ -4,70 +4,103 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-PyVelocity is a Python tool that checks configuration consistency across Python development tools to improve development velocity. It validates that line-length settings are consistent across docformatter, flake8, Ruff, and Pylint, and ensures projects use pyproject.toml for configuration.
+pyvelocity is a CLI that checks the settings of development tools in a Python project's `pyproject.toml`, and its
+`README.md`, for missing or conflicting ones, and tells how to fix each. It only reads files. See
+[README.md](README.md) for what each check ensures and when it applies.
+
+The checks follow the best practices in
+[this article](https://zenn.dev/y_shinoda/articles/python-development-settings-pyproject-toml), which recommends
+migrating from isort, Black, autoflake, and pydocstyle to Ruff. Don't add checks for the settings of these tools.
 
 ## Development Commands
 
-### Virtual Environment
-```bash
-source /workspace/.venv/bin/activate
-```
+| Purpose | Command |
+| --- | --- |
+| Run fast tests | `uv run invoke test` |
+| Run all tests | `uv run invoke test.all` |
+| Run tests with coverage | `uv run invoke test.coverage` |
+| Run the tests of one check | `uv run pytest tests/checks/test_mypy_strict.py` |
+| Run one test case | `uv run pytest "tests/checks/test_mypy_strict.py::TestMypyStrict::test_execute[strict]"` |
+| Lint quickly | `uv run invoke lint` |
+| Lint by mypy | `uv run invoke lint.mypy` |
+| Lint by Pylint | `uv run invoke lint.pylint` |
+| Lint by Flake8 | `uv run flake8 pyvelocity tests` |
+| Format code | `uv run invoke style` (add `--check` to only check) |
+| Build the package | `uv run invoke dist` |
+| Run pyvelocity on this project | `uv run pyvelocity` |
 
-### Testing
-- Run fast tests: `uv run invoke test` or `uv run invoke test.fast`
-- Run all tests: `uv run invoke test.all`
-- Run tests with coverage: `uv run invoke test.coverage`
+Watch out for the following all points:
 
-### Linting
-- Fast linting: `uv run invoke lint` or `uv run invoke lint.fast`
-- Deep linting (slow): `uv run invoke lint.deep`
-- Specific tools:
-  - `uv run invoke lint.ruff`
-  - `uv run invoke lint.flake8`
-  - `uv run invoke lint.mypy`
-  - `uv run invoke lint.pylint`
-
-### Code Formatting
-- Format code: `uv run invoke style` or `uv run invoke style.fmt`
-
-### Build and Distribution
-- Build package: `uv run invoke dist`
-- Clean artifacts: `uv run invoke clean`
-
-### Running the Tool
-- Run pyvelocity: `pyvelocity` (requires installation) or `uv run python -m pyvelocity.cli`
+- `uv run invoke lint` doesn't only report: it also fixes code by Ruff.
+- `uv run invoke lint.flake8` fails by an unrecognized argument, so run Flake8 directly as above.
+- `uv run invoke lint.deep` includes Semgrep, which `uv sync` doesn't install.
+- `uv run pyvelocity` must pass, since this project follows its own checks.
 
 ## Architecture
 
-The codebase follows a modular architecture with three main components:
+`cli.py` loads the configurations, runs every check in `Checks` (`checks/aggregation.py`), and exits with the status
+code 3 when any check fails. A setting reaches a check through the following layers:
 
-### 1. Configuration Management (`pyvelocity/configurations/`)
-- **Files layer** (`files/`): Parses pyproject.toml and README.md (setup.py and setup.cfg are only detected by the
-  `legacy-setup-files` check, never parsed)
-- **Tools layer** (`tools/`): Abstracts configuration for each tool (Ruff, flake8, Pylint, docformatter, etc.)
-- **Aggregation** (`aggregation.py`): Combines all tool configurations
-
-### 2. Checks (`pyvelocity/checks/`)
-- **line_length.py**: Validates line length consistency across tools
-- **using_py_project_toml.py**: Ensures pyproject.toml usage
-- **aggregation.py**: Orchestrates all checks and collects results
-
-### 3. CLI (`pyvelocity/cli.py`)
-- Click-based command-line interface
-- Coordinates configuration loading and check execution
-- Provides user-friendly output with emoji support
-
-## Configuration
-
-The tool can be configured via pyproject.toml:
-```toml
-[tool.pyvelocity]
-filter = ["line-length"]  # Ignore specific checks
+```text
+pyproject.toml
+    |
+    v
+configurations/files/sections/<tool>.py    parses [tool.<tool>], and interprets its options as the tool does
+    |
+    v
+configurations/files/py_project_toml.py    holds every section, or None for a missing one
+    |
+    v
+configurations/tools/<tool>.py             fills in the tool's defaults, and tells whether the tool is used
+    |
+    v
+configurations/aggregation.py              holds every tool, and answers questions across tools
+    |
+    v
+checks/<check_id>.py                       decides the advice
 ```
 
-## Code Patterns
+Keep both the `sections` and `tools` layers for every tool, even when the class in `tools` only copies one value. Only
+checks that aren't about how a tool behaves, such as those about `[project]`, skip `tools` and read
+`self.configuration_files.py_project_toml` directly.
 
-- All configuration tools inherit from base classes in their respective directories
-- Each check returns a `Result` object with `is_ok` boolean and optional message
-- Configuration files are parsed through a factory pattern in `sections/factory.py`
-- The project uses strict typing with mypy and comprehensive linting with multiple tools
+### Checks
+
+- `AdviceCheck` (`checks/__init__.py`) is the base class for a check that gives one advice: `build_message` returns the
+  advice, or an empty string to pass. Use `Check` directly only when a check needs several different results.
+- A check about a tool usually passes when the tool isn't used (`is_configured` is false), which means that
+  `pyproject.toml` doesn't have its section.
+- A check detects whether a feature is enabled, and leaves a value that differs per project to the user, such as
+  `max-complexity`.
+- Users opt out of a check by its `ID` in `filter` of `[tool.pyvelocity]`, so give each independent advice its own
+  check.
+
+### Rule selection of Ruff and Flake8
+
+`RuleSelection` and `RuleOptions` (`configurations/files/sections/rule_codes.py`) resolve options such as `select` and
+`ignore` as the linters do: the longest matching prefix wins, the ignore side wins a tie, and any ignored prefix
+disables a rule enabled only by default. Ruff's `fixable` and `unfixable` resolve in the same way.
+
+`RuffLint` (`configurations/files/sections/ruff.py`) looks up each option by name with `get`, which falls back from
+`[tool.ruff.lint]` to the deprecated form in `[tool.ruff]`.
+
+Facts that depend on the version of Ruff, such as the rules enabled by default, are all in
+`configurations/files/sections/ruff_rules.py`. Update them together when supporting another version.
+
+## Adding a Check
+
+Before implementing, run the target tool to confirm how it resolves the setting and what goes wrong without it, since
+defaults change between versions. Then take the following all steps:
+
+1. Add the check as `checks/<check_id>.py`, with the hyphens of its `ID` replaced by underscores.
+2. Register it in `Checks`. The order there is the order of the messages.
+3. If it needs a new setting, read it through the layers above.
+4. Test it in `tests/checks/test_<check_id>.py`. The `sections_py_project_toml` fixture writes a `pyproject.toml` of
+   only the sections that each parametrized case gives.
+5. If the new check reports `tests/testresources/pyproject_error.toml`, add its message to the expected output in both
+   of the following files:
+   - `tests/checks/test_aggregation.py`
+   - `tests/test_cli.py`
+6. Document it in both of the following places of `README.md`:
+   - The table of check IDs
+   - The detailed sections
