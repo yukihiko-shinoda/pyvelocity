@@ -9,16 +9,20 @@ from pyvelocity.configurations.tools.ruff import Ruff
 
 
 class TestRuff:
-    @staticmethod
-    @pytest.mark.usefixtures("configured_tmp_path")
-    @pytest.mark.parametrize("files", [["pyproject_ruff.toml"]])
-    def test() -> None:
-        configuration_files = ConfigurationFiles()
-        Ruff(configuration_files)
+    """Test for Ruff."""
 
     @staticmethod
-    @pytest.mark.usefixtures("configured_tmp_path")
-    @pytest.mark.parametrize("files", [["pyproject_ruff_underscore.toml"]])
-    def test_underscore() -> None:
-        configuration_files = ConfigurationFiles()
-        Ruff(configuration_files)
+    # usefixtures sets the fixture up before configuration_files, which reads pyproject.toml when created.
+    @pytest.mark.usefixtures("sections_py_project_toml")
+    @pytest.mark.parametrize(
+        "sections_py_project_toml",
+        [
+            pytest.param({"tool.ruff": ("line-length = 100",)}, id="hyphen"),
+            pytest.param({"tool.ruff": ("line_length = 100",)}, id="underscore"),
+        ],
+        indirect=True,
+    )
+    def test_line_length(configuration_files: ConfigurationFiles) -> None:
+        """Test that the line length is read whether its key is spelled with a hyphen or an underscore."""
+        expected = 100
+        assert Ruff(configuration_files).line_length.value == expected

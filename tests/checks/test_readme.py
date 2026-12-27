@@ -13,31 +13,36 @@ class TestReadme:
     """Test for Readme check."""
 
     @staticmethod
-    @pytest.mark.usefixtures("configured_tmp_path")
+    @pytest.mark.usefixtures("sections_py_project_toml")
     @pytest.mark.parametrize(
-        ("files", "expect_message", "expect_is_ok"),
+        ("sections_py_project_toml", "expect_message", "expect_is_ok"),
         [
-            (
-                ["pyproject_success.toml"],
+            pytest.param(
+                {"project": ('readme = "README.md"',)},
                 "",
                 True,
+                id="readme-md",
             ),
-            (
-                ["pyproject_readme_missing.toml"],
+            pytest.param(
+                {"project": ()},
                 "readme field is missing in [project] section of pyproject.toml",
                 False,
+                id="readme-missing",
             ),
-            (
-                ["pyproject_readme_wrong.toml"],
+            pytest.param(
+                {"project": ('readme = "README.rst"',)},
                 "readme should be \"README.md\", but found 'README.rst' in [project] section of pyproject.toml",
                 False,
+                id="another-file",
             ),
-            (
-                ["pyproject_no_project.toml"],
+            pytest.param(
+                {"tool.ruff": ()},
                 "Project section is missing in pyproject.toml",
                 False,
+                id="project-missing",
             ),
         ],
+        indirect=["sections_py_project_toml"],
     )
     def test_readme_check(expect_message: str, *, expect_is_ok: bool) -> None:
         """Tests readme check scenarios."""

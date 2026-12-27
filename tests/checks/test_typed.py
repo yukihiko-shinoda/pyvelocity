@@ -23,21 +23,23 @@ if TYPE_CHECKING:
 class TestTyped:
     """Test for Typed check."""
 
-    @pytest.mark.usefixtures("configured_tmp_path")
+    @pytest.mark.usefixtures("sections_py_project_toml")
     @pytest.mark.parametrize(
-        ("files", "packages", "py_typed_files", "expect_message", "expect_is_ok"),
+        ("sections_py_project_toml", "packages", "py_typed_files", "expect_message", "expect_is_ok"),
         [
-            # Success case: both config and files exist
-            (
-                ["pyproject_typed_success.toml"],
+            pytest.param(
+                {
+                    "project": ('classifiers = ["Typing :: Typed"]',),
+                    "tool.setuptools.package-data": ('"*" = ["py.typed"]',),
+                },
                 ["testpackage"],
                 ["testpackage/py.typed"],
                 "",
                 True,
+                id="typed",
             ),
-            # Missing package-data config
-            (
-                ["pyproject_typed_missing_package_data.toml"],
+            pytest.param(
+                {"tool.setuptools": ()},
                 ["testpackage"],
                 ["testpackage/py.typed"],
                 (
@@ -45,10 +47,10 @@ class TestTyped:
                     'Missing "Typing :: Typed" classifier in pyproject.toml'
                 ),
                 False,
+                id="package-data-and-classifier-missing",
             ),
-            # Wrong package-data config
-            (
-                ["pyproject_typed_wrong_package_data.toml"],
+            pytest.param(
+                {"tool.setuptools.package-data": ('"*" = ["data.txt"]',)},
                 ["testpackage"],
                 ["testpackage/py.typed"],
                 (
@@ -56,18 +58,21 @@ class TestTyped:
                     'Missing "Typing :: Typed" classifier in pyproject.toml'
                 ),
                 False,
+                id="package-data-without-py-typed",
             ),
-            # Missing py.typed files
-            (
-                ["pyproject_typed_success.toml"],
+            pytest.param(
+                {
+                    "project": ('classifiers = ["Typing :: Typed"]',),
+                    "tool.setuptools.package-data": ('"*" = ["py.typed"]',),
+                },
                 ["testpackage"],
                 [],
                 "Missing py.typed files in package directories",
                 False,
+                id="py-typed-files-missing",
             ),
-            # Non-dict package-data config
-            (
-                ["pyproject_typed_non_dict_package_data.toml"],
+            pytest.param(
+                {"tool.setuptools": ('package-data = ["py.typed"]',)},
                 ["testpackage"],
                 ["testpackage/py.typed"],
                 (
@@ -75,18 +80,21 @@ class TestTyped:
                     'Missing "Typing :: Typed" classifier in pyproject.toml'
                 ),
                 False,
+                id="package-data-not-table",
             ),
-            # Missing typing classifier
-            (
-                ["pyproject_typed_missing_classifier.toml"],
+            pytest.param(
+                {
+                    "project": ('classifiers = ["Development Status :: 4 - Beta"]',),
+                    "tool.setuptools.package-data": ('"*" = ["py.typed"]',),
+                },
                 ["testpackage"],
                 ["testpackage/py.typed"],
                 'Missing "Typing :: Typed" classifier in pyproject.toml',
                 False,
+                id="classifier-missing",
             ),
-            # Both config and files missing
-            (
-                ["pyproject_typed_missing_package_data.toml"],
+            pytest.param(
+                {"tool.setuptools": ()},
                 ["testpackage"],
                 [],
                 (
@@ -95,8 +103,10 @@ class TestTyped:
                     'Missing "Typing :: Typed" classifier in pyproject.toml'
                 ),
                 False,
+                id="everything-missing",
             ),
         ],
+        indirect=["sections_py_project_toml"],
     )
     def test_typed_check(
         self,

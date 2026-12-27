@@ -113,5 +113,3 @@ Where to write TOML depends on what the test runs:
 | Every check, or the CLI (E2E) | Independent files in `tests/testresources`, with many settings like a real project |
 | One check that few settings decide | The `sections_py_project_toml` fixture, with only the settings that decide the result |
 | One check that needs many settings to pass | A fixture with passing settings as the base, such as `line_length_py_project_toml`, with only the difference |
-
-Some older unit tests still use files in `tests/testresources`. Move each to a fixture when changing its check.

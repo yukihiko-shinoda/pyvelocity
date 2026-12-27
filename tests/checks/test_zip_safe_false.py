@@ -14,17 +14,19 @@ class TestZipSafeFalse:
     """Test for ZipSafeFalse check."""
 
     @staticmethod
-    @pytest.mark.usefixtures("configured_tmp_path")
+    # usefixtures sets the fixture up before configuration_files, which reads pyproject.toml when created.
+    @pytest.mark.usefixtures("sections_py_project_toml")
     @pytest.mark.parametrize(
-        ("files", "expect_message", "expect_is_ok"),
+        ("sections_py_project_toml", "expect_message", "expect_is_ok"),
         [
-            (
-                ["pyproject_setuptools_zip_safe_false.toml"],
+            pytest.param(
+                {"tool.setuptools": ('zip-safe = "false"',)},
                 "",
                 True,
+                id="zip-safe-false",
             ),
-            (
-                ["pyproject_setuptools_zip_safe_true.toml"],
+            pytest.param(
+                {"tool.setuptools": ('zip-safe = "true"',)},
                 (
                     "zip-safe should be \"false\", but found 'true' "
                     "in [tool.setuptools] section of pyproject.toml. "
@@ -32,18 +34,22 @@ class TestZipSafeFalse:
                     "using the deprecated build_egg command."
                 ),
                 False,
+                id="zip-safe-true",
             ),
-            (
-                ["pyproject_setuptools_zip_safe_missing.toml"],
+            pytest.param(
+                {"tool.setuptools": ()},
                 "zip-safe field is missing in [tool.setuptools] section of pyproject.toml",
                 False,
+                id="zip-safe-missing",
             ),
-            (
-                ["pyproject_setuptools_missing.toml"],
+            pytest.param(
+                {"project": ()},
                 "[tool.setuptools] section is missing in pyproject.toml",
                 False,
+                id="setuptools-missing",
             ),
         ],
+        indirect=["sections_py_project_toml"],
     )
     def test_zip_safe_false_check(
         configuration_files: ConfigurationFiles,

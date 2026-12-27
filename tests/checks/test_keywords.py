@@ -13,36 +13,42 @@ class TestKeywords:
     """Test for Keywords check."""
 
     @staticmethod
-    @pytest.mark.usefixtures("configured_tmp_path")
+    @pytest.mark.usefixtures("sections_py_project_toml")
     @pytest.mark.parametrize(
-        ("files", "expect_message", "expect_is_ok"),
+        ("sections_py_project_toml", "expect_message", "expect_is_ok"),
         [
-            (
-                ["pyproject_success.toml"],
+            pytest.param(
+                {"project": ('keywords = ["pyvelocity"]',)},
                 "",
                 True,
+                id="keyword-defined",
             ),
-            (
-                ["pyproject_keywords_missing.toml"],
+            pytest.param(
+                {"project": ()},
                 "keywords field is missing in [project] section of pyproject.toml",
                 False,
+                id="keywords-missing",
             ),
-            (
-                ["pyproject_keywords_empty.toml"],
+            pytest.param(
+                {"project": ("keywords = []",)},
                 "At least one keyword must be defined in [project] section of pyproject.toml",
                 False,
+                id="keywords-empty",
             ),
-            (
-                ["pyproject_keywords_invalid_type.toml"],
+            pytest.param(
+                {"project": ('keywords = "not-a-list"',)},
                 "keywords field must be a list in [project] section of pyproject.toml",
                 False,
+                id="keywords-not-list",
             ),
-            (
-                ["pyproject_no_project.toml"],
+            pytest.param(
+                {"tool.ruff": ()},
                 "Project section is missing in pyproject.toml",
                 False,
+                id="project-missing",
             ),
         ],
+        indirect=["sections_py_project_toml"],
     )
     def test_keywords_check(expect_message: str, *, expect_is_ok: bool) -> None:
         """Tests keywords check scenarios."""
