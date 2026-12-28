@@ -339,9 +339,16 @@ Ensures that Flake8 ignores the following all rules, which report code formatted
 | --- | --- |
 | E203 | Whitespace before `:` in a slice, such as `ham[lower + 1 :]` |
 | E701 | A class with a dummy implementation on one line, such as `class E(Exception): ...` |
+| E704 | A function with a dummy implementation on one line, such as `def f(self) -> int: ...` |
+| W503 | A line break before a binary operator, such as `+` or `and` |
 
-Add them to `extend_ignore` in `[tool.flake8]`. This check applies only when `pyproject.toml` has a `[tool.flake8]`
-section and either of the following sections:
+Add the reported ones to `extend_ignore` in `[tool.flake8]`. Flake8 ignores E704 and W503 by default, so this check
+reports them only when either of the following settings overrides the default:
+
+- `ignore`, which replaces the rules ignored by default. Use `extend_ignore` instead to keep them
+- `select` or `extend_select` with a prefix of the rule, such as `"E"`
+
+This check applies only when `pyproject.toml` has a `[tool.flake8]` section and either of the following sections:
 
 - `[tool.black]`
 - `[tool.ruff]`

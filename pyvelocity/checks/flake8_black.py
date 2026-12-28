@@ -16,9 +16,8 @@ class Flake8Black(AdviceCheck):
     # Rules that Black's documentation tells to disable, except E501, which the line-length check covers:
     # - Using Black with other tools - Black documentation
     #   https://black.readthedocs.io/en/stable/guides/using_black_with_other_tools.html#pycodestyle
-    # E704, which also reports the format of Black, isn't included, since Flake8 ignores it unless `ignore` overrides
-    # its defaults.
-    INCOMPATIBLE_CODES: ClassVar[tuple[str, ...]] = ("E203", "E701")
+    # Flake8 ignores E704 and W503 by default, but reports them once `ignore` or `select` overrides its defaults.
+    INCOMPATIBLE_CODES: ClassVar[tuple[str, ...]] = ("E203", "E701", "E704", "W503")
 
     def build_message(self) -> str:
         conflicts = self.list_conflicts()
