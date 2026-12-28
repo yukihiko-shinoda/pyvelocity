@@ -45,7 +45,7 @@ Most messages name the setting to change and its section in `pyproject.toml`, so
 searching the documentation of each tool:
 
 ```console
-docformatter silently formats nothing when a directory is given. Set recursive = true in [tool.docformatter]
+[docformatter-recursive] docformatter silently formats nothing when a directory is given. Set recursive = true in [tool.docformatter]
 ```
 
 ### Adapts to your project
@@ -94,9 +94,9 @@ line-length = 119
 pyvelocity reports the following messages, among others, and exits with the status code 3:
 
 ```console
-Ruff replaces isort, Black, autoflake, and pydocstyle. Migrate to Ruff, and remove: [tool.black]
-docformatter silently formats nothing when a directory is given. Set recursive = true in [tool.docformatter]
-docformatter undoes the docstring format of Black and Ruff. Set black = true in [tool.docformatter]
+[ruff-migration] Ruff replaces isort, Black, autoflake, and pydocstyle. Migrate to Ruff, and remove: [tool.black]
+[docformatter-recursive] docformatter silently formats nothing when a directory is given. Set recursive = true in [tool.docformatter]
+[docformatter-black] docformatter undoes the docstring format of Black and Ruff. Set black = true in [tool.docformatter]
 Error: Looks there are some of improvements.
 ```
 
@@ -126,7 +126,14 @@ filter = [
 ]
 ```
 
-To find the ID, see [Check IDs](#check-ids).
+Each message starts with the ID of the check that reported it. For example, the ID of the following message is
+`docformatter-recursive`:
+
+```console
+[docformatter-recursive] docformatter silently formats nothing when a directory is given. Set recursive = true in [tool.docformatter]
+```
+
+For all IDs, see [Check IDs](#check-ids).
 
 ### Use it for a project not published to PyPI?
 

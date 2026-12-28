@@ -44,7 +44,7 @@ def test_echo_success_in_subprocess(temp_setup_py: Path) -> None:
     # The project has setup.py, so legacy files check will return exit code 3
     expected_exit_code_with_legacy_files = 3
     assert completed_process.returncode == expected_exit_code_with_legacy_files
-    assert "Legacy setup files found: setup.py" in completed_process.stdout
+    assert "[legacy-setup-files] Legacy setup files found: setup.py" in completed_process.stdout
 
 
 @pytest.mark.parametrize(
@@ -84,11 +84,11 @@ class TestMain:
         expected_exit_code = 3
         assert result.exit_code == expected_exit_code
         assert result.output == (
-            "Legacy setup files found: setup.cfg. Use pyproject.toml instead.\n"
-            "setup.cfg has [flake8] section, which pyvelocity doesn't read. "
+            "[legacy-setup-files] Legacy setup files found: setup.cfg. Use pyproject.toml instead.\n"
+            "[legacy-setup-files] setup.cfg has [flake8] section, which pyvelocity doesn't read. "
             "Move it to [tool.flake8] in pyproject.toml, and install Flake8-pyproject "
             "(https://pypi.org/project/Flake8-pyproject/) so that Flake8 reads it.\n"
-            "README.md file not found\n"
+            "[badges] README.md file not found\n"
             "Error: Looks there are some of improvements.\n"
         )
 

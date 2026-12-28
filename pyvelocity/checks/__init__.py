@@ -13,9 +13,22 @@ from pyvelocity.configurations.files.aggregation import ConfigurationFiles
 
 @dataclass
 class Result:
+    """Result of a check."""
+
     id: str
     is_ok: bool
     message: str
+
+    @property
+    def labeled_message(self) -> str:
+        """Return the message with the check ID, which users write in `filter`, at the head of each line.
+
+        Lines indented by a tab are left as they are, since they are details of the line above.
+        """
+        # Not only the first line, since some checks such as line-length report several advices, one per line.
+        return "\n".join(
+            line if line.startswith("\t") else f"[{self.id}] {line}" for line in self.message.splitlines()
+        )
 
 
 class Check(ABC):

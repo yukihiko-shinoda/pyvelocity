@@ -47,16 +47,16 @@ class TestChecks:
         """Tests case when no pyproject.toml."""
         results = Results(list(Checks(configuration_files, configurations).execute()))
         assert results.message == (
-            "It's recommended to use pyproject.toml to gather settings for project.\n"
-            "pyproject.toml is required for readme check\n"
-            "pyproject.toml is required for requires-python check\n"
-            "pyproject.toml is required for classifiers check\n"
-            "pyproject.toml is required for zip-safe-false check\n"
-            'Missing tool.setuptools.package-data "*" = ["py.typed"] configuration\n'
-            "Missing py.typed files in package directories\n"
-            'Missing "Typing :: Typed" classifier in pyproject.toml\n'
-            "pyproject.toml is required for keywords check\n"
-            "README.md file not found"
+            "[using-py-project-toml] It's recommended to use pyproject.toml to gather settings for project.\n"
+            "[readme] pyproject.toml is required for readme check\n"
+            "[requires-python] pyproject.toml is required for requires-python check\n"
+            "[classifiers] pyproject.toml is required for classifiers check\n"
+            "[zip-safe-false] pyproject.toml is required for zip-safe-false check\n"
+            '[typed] Missing tool.setuptools.package-data "*" = ["py.typed"] configuration\n'
+            "[typed] Missing py.typed files in package directories\n"
+            '[typed] Missing "Typing :: Typed" classifier in pyproject.toml\n'
+            "[keywords] pyproject.toml is required for keywords check\n"
+            "[badges] README.md file not found"
         )
         assert results.is_ok is False
 
@@ -71,5 +71,7 @@ class TestChecks:
         Path("setup.cfg").touch()
 
         results = Results(list(Checks(configuration_files, configurations).execute()))
-        assert "Legacy setup files found: setup.cfg. Use pyproject.toml instead." in results.message
+        assert (
+            "[legacy-setup-files] Legacy setup files found: setup.cfg. Use pyproject.toml instead." in results.message
+        )
         assert results.is_ok is False
