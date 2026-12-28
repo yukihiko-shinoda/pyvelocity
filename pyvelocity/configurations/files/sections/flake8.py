@@ -28,6 +28,8 @@ class Flake8(Section):
     ]
     # Flake8 selects every rule unless `select` restricts them.
     DEFAULT_SELECT: ClassVar[tuple[str, ...]] = (RuleSelection.SELECTOR_ALL,)
+    # Copied from IGNORE in flake8.defaults of Flake8 7.3.0. Update this when Flake8 changes it.
+    DEFAULT_IGNORE: ClassVar[tuple[str, ...]] = ("E121", "E123", "E126", "E226", "E24", "E704", "W503", "W504")
     _max_line_length: ConfigurationFileParameter[str | None]
     _select: ConfigurationFileParameter[str | None]
     _extend_select: ConfigurationFileParameter[str | None]
@@ -50,7 +52,18 @@ class Flake8(Section):
         options = RuleOptions(
             self._select.value,
             self._extend_select.value,
-            self._ignore.value,
+            self.default_ignore() if self._ignore.value is None else self._ignore.value,
             self._extend_ignore.value,
         )
         return options.to_selection(self.DEFAULT_SELECT)
+
+    def default_ignore(self) -> list[str]:
+        """Return the rules Flake8 ignores without `ignore`, except those selected explicitly, even by prefix."""
+        # Flake8 still ignores a rule selected by its full code when `extend-ignore` has its shorter prefix, e.g. W503
+        # and W5. This regards the rule as reported, which is accepted since such settings contradict each other.
+        select = self.explicit_select()
+        return [
+            code
+            for code in self.DEFAULT_IGNORE
+            if RuleSelection.specificity(select, code) == RuleSelection.NOT_MATCHED
+        ]

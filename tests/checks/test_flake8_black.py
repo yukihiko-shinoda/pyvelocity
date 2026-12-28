@@ -15,6 +15,13 @@ MESSAGE_BOTH = (
 MESSAGE_E701 = (
     'Flake8 reports code formatted by Black and Ruff. Ignore it by adding "E701" to extend_ignore in [tool.flake8]'
 )
+MESSAGE_IGNORED_BY_DEFAULT = (
+    'Flake8 reports code formatted by Black and Ruff. Ignore it by adding "E704", "W503" to extend_ignore '
+    "in [tool.flake8]"
+)
+MESSAGE_E704 = (
+    'Flake8 reports code formatted by Black and Ruff. Ignore it by adding "E704" to extend_ignore in [tool.flake8]'
+)
 
 
 class TestFlake8Black:
@@ -31,12 +38,37 @@ class TestFlake8Black:
                 "",
                 id="both-ignored",
             ),
-            pytest.param({"tool.flake8": ('ignore = ["E2", "E7"]',), "tool.ruff": ()}, "", id="ignored-by-prefix"),
+            pytest.param(
+                {"tool.flake8": ('ignore = ["E2", "E7", "W5"]',), "tool.ruff": ()},
+                "",
+                id="ignored-by-prefix",
+            ),
             pytest.param({"tool.flake8": ('select = ["F", "B9"]',), "tool.ruff": ()}, "", id="not-selected"),
             pytest.param(
                 {"tool.flake8": ('extend_ignore = ["E203"]',), "tool.ruff": ()},
                 MESSAGE_E701,
                 id="one-ignored",
+            ),
+            # Flake8 ignores E704 and W503 by default, unless either of ignore or select overrides it.
+            pytest.param(
+                {"tool.flake8": ('ignore = ["E203", "E701"]',), "tool.ruff": ()},
+                MESSAGE_IGNORED_BY_DEFAULT,
+                id="default-overridden-by-ignore",
+            ),
+            pytest.param(
+                {"tool.flake8": ('ignore = ["E203", "E701"]', 'extend_ignore = ["E704", "W503"]'), "tool.ruff": ()},
+                "",
+                id="all-ignored",
+            ),
+            pytest.param(
+                {"tool.flake8": ('select = ["E", "W"]', 'extend_ignore = ["E203", "E701"]'), "tool.ruff": ()},
+                MESSAGE_IGNORED_BY_DEFAULT,
+                id="default-overridden-by-select",
+            ),
+            pytest.param(
+                {"tool.flake8": ('extend_select = ["E7"]', 'extend_ignore = ["E203", "E701"]'), "tool.ruff": ()},
+                MESSAGE_E704,
+                id="default-overridden-by-extend-select",
             ),
             pytest.param({"tool.flake8": (), "tool.ruff": ()}, MESSAGE_BOTH, id="not-ignored-with-ruff"),
             pytest.param({"tool.flake8": (), "tool.black": ()}, MESSAGE_BOTH, id="not-ignored-with-black"),
