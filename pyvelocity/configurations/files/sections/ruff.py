@@ -107,6 +107,23 @@ class RuffLint:
         """Return whether Ruff reports unsorted imports but its `--fix` doesn't sort them."""
         return self.sorts_imports and not self.fix_selection.is_enabled(self.UNSORTED_IMPORTS)
 
+    def sorts_imports_only_by_unsafe_fixes(self) -> bool:
+        """Return whether Ruff reports unsorted imports but its `--fix` needs `--unsafe-fixes` to sort them."""
+        return self.sorts_imports and not self.applies_safe_fix_of(self.UNSORTED_IMPORTS)
+
+    def applies_safe_fix_of(self, code: str) -> bool:
+        """Return whether `--fix` applies the fix, which Ruff regards as safe by default, without `--unsafe-fixes`."""
+        # This option is the same as always giving `--unsafe-fixes`.
+        if self.get("unsafe-fixes") is True:
+            return True
+        # Ruff resolves which fixes are safe in the same way as which rules it runs.
+        safe_fix_selection = RuleSelection(
+            split_codes(self.get("extend-safe-fixes")),
+            split_codes(self.get("extend-unsafe-fixes")),
+            (RuleSelection.SELECTOR_ALL,),
+        )
+        return safe_fix_selection.is_enabled(code)
+
     def reports_assert_in_tests(self) -> bool:
         """Return whether Ruff reports `assert` in test files."""
         return self.enables(self.ASSERT) and not self.excludes_tests() and not self.ignores_in_tests(self.ASSERT)
