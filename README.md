@@ -306,9 +306,15 @@ convention to use to the project. Which rules a convention disables follows Ruff
 #### `ruff-fixable-import-sorting`
 
 Ensures that `ruff check --fix` sorts imports (I001) when Ruff reports unsorted ones, which removes manual import
-reordering. Ruff fixes every rule by default, so this check reports only when `fixable` in `[tool.ruff.lint]` leaves
-out `"I"` or `unfixable` contains it. This check applies only when `pyproject.toml` has a `[tool.ruff]` section and
-Ruff enables I001, as it does by default.
+reordering. Ruff sorts them by default, so this check reports only when `[tool.ruff.lint]` has any of the following
+settings:
+
+- `fixable` leaves out `"I"`
+- `unfixable` contains `"I"`
+- `extend-unsafe-fixes` contains `"I"`, since Ruff then sorts imports only with `--unsafe-fixes`
+
+The last one isn't reported when `unsafe-fixes = true` is set in `[tool.ruff]`. This check applies only when
+`pyproject.toml` has a `[tool.ruff]` section and Ruff enables I001, as it does by default.
 
 #### `docformatter-recursive`
 
