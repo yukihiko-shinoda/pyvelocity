@@ -43,7 +43,7 @@ class Results:
 
     @property
     def message(self) -> str:
-        return "\n".join([result.message for result in self.results if result.message])
+        return "\n".join([result.labeled_message for result in self.results if result.message])
 
     @property
     def is_ok(self) -> bool:
